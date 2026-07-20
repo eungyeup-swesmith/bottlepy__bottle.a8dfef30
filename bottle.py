@@ -4393,34 +4393,6 @@ class StplParser(object):
                 comment = _com
                 if multiline and _com.strip().endswith(self._tokens[1]):
                     multiline = False  # Allow end-of-block in comments
-            elif _po:  # open parenthesis
-                self.paren_depth += 1
-                code_line += _po
-            elif _pc:  # close parenthesis
-                if self.paren_depth > 0:
-                    # we could check for matching parentheses here, but it's
-                    # easier to leave that to python - just check counts
-                    self.paren_depth -= 1
-                code_line += _pc
-            elif _blk1:  # Start-block keyword (if/for/while/def/try/...)
-                code_line = _blk1
-                self.indent += 1
-                self.indent_mod -= 1
-            elif _blk2:  # Continue-block keyword (else/elif/except/...)
-                code_line = _blk2
-                self.indent_mod -= 1
-            elif _cend:  # The end-code-block template token (usually '%>')
-                if multiline: multiline = False
-                else: code_line += _cend
-            elif _end:
-                self.indent -= 1
-                self.indent_mod += 1
-            else:  # \n
-                self.write_code(code_line.strip(), comment)
-                self.lineno += 1
-                code_line, comment, self.indent_mod = '', '', 0
-                if not multiline:
-                    break
 
         return offset
 
