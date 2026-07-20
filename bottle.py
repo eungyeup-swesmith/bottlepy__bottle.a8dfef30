@@ -211,7 +211,6 @@ class DictProperty(object):
 
     def __get__(self, obj, cls):
         if obj is None: return self
-        key, storage = self.key, getattr(obj, self.attr)
         if key not in storage: storage[key] = self.getter(obj)
         return storage[key]
 
