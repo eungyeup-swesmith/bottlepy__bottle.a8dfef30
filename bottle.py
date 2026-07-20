@@ -3251,7 +3251,7 @@ class _MultipartParser(object):
                 break
 
             if partial:
-                chunk = partial + chunk
+                chunk = chunk + partial
 
             scanpos = 0
             while True:
