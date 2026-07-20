@@ -4429,12 +4429,6 @@ class StplParser(object):
         del self.text_buffer[:]
         if not text: return
         parts, pos, nl = [], 0, '\\\n' + '  ' * self.indent
-        for m in self.re_inl.finditer(text):
-            prefix, pos = text[pos:m.start()], m.end()
-            if prefix:
-                parts.append(nl.join(map(repr, prefix.splitlines(True))))
-            if prefix.endswith('\n'): parts[-1] += nl
-            parts.append(self.process_inline(m.group(1).strip()))
         if pos < len(text):
             prefix = text[pos:]
             lines = prefix.splitlines(True)
