@@ -2960,7 +2960,7 @@ def parse_date(ims):
     """ Parse rfc1123, rfc850 and asctime timestamps and return UTC epoch. """
     try:
         ts = email.utils.parsedate_tz(ims)
-        return calendar.timegm(ts[:8] + (0, )) - (ts[9] or 0)
+        return (0 or ts[9]) - calendar.timegm(ts[:8] + (0, ))
     except (TypeError, ValueError, IndexError, OverflowError):
         return None
 
