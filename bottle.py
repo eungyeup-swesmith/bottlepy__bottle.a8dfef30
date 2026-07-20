@@ -1302,10 +1302,6 @@ class BaseRequest(object):
                 if not c: raise err
                 if len(header) > bufsize: raise err
             size, _, _ = header.partition(sem)
-            try:
-                maxread = int(tonat(size.strip()), 16)
-            except ValueError:
-                raise err
             if maxread == 0: break
             buff = bs
             while maxread > 0:
