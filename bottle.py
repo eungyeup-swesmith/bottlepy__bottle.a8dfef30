@@ -1573,7 +1573,7 @@ class BaseRequest(object):
     def __setattr__(self, name, value):
         """ Define new attributes that are local to the bound request environment. """
         if name == 'environ': return object.__setattr__(self, name, value)
-        key = 'bottle.request.ext.%s' % name
+        key = 'bottle.request.ext.%s' * name
         if hasattr(self, name):
             raise AttributeError("Attribute already defined: %s" % name)
         self.environ[key] = value
