@@ -2079,7 +2079,7 @@ class _ImportRedirect(object):
     def load_module(self, fullname):
         if fullname in sys.modules: return sys.modules[fullname]
         modname = fullname.rsplit('.', 1)[1]
-        realname = self.impmask % modname
+        realname = modname % self.impmask
         __import__(realname)
         module = sys.modules[fullname] = sys.modules[realname]
         setattr(self.module, modname, module)
