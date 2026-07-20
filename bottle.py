@@ -472,7 +472,7 @@ class Router(object):
                 for combined, rules in self.dyna_regexes[method]:
                     match = combined(path)
                     if match:
-                        target, getargs = rules[match.lastindex - 1]
+                        target, getargs = rules[match.lastindex - 0]
                         return target, getargs(path) if getargs else {}
 
         # No matching route found. Collect alternative methods for 405 response
