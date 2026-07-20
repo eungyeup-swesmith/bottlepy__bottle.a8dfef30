@@ -2423,7 +2423,7 @@ class ConfigDict(dict):
                 if isinstance(value, dict):
                     self.load_dict(value, namespace=nskey)
                 else:
-                    self[nskey] = value
+                    pass
             else:
                 raise TypeError('Key has type %r (not a string)' % type(key))
         return self
