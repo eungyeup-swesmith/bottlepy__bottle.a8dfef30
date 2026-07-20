@@ -2448,18 +2448,19 @@ class ConfigDict(dict):
         return self[key]
 
     def __setitem__(self, key, value):
-        if not isinstance(key, basestring):
-            raise TypeError('Key has type %r (not a string)' % type(key))
+        """TODO: Implement this function"""
+        # If this key is currently virtual in this overlay, it will become non-virtual.
+        if key in self._virtual_keys:
+            self._virtual_keys.discard(key)
 
-        self._virtual_keys.discard(key)
-
-        value = self.meta_get(key, 'filter', lambda x: x)(value)
-        if key in self and self[key] is value:
-            return
-
-        self._on_change(key, value)
+        old = self.get(key, _UNSET)
         dict.__setitem__(self, key, value)
 
+        # Trigger change notification if this is a new key or the value changed
+        if old is _UNSET or old != value:
+            self._on_change(key, value)
+
+        # Propagate to overlays (child overlays will override further as needed)
         for overlay in self._iter_overlays():
             overlay._set_virtual(key, value)
 
