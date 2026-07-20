@@ -2750,11 +2750,10 @@ class FileUpload(object):
         """
         fname = self.raw_filename
         if not isinstance(fname, unicode):
-            fname = fname.decode('utf8', 'ignore')
+            pass
         fname = normalize('NFKD', fname)
         fname = fname.encode('ASCII', 'ignore').decode('ASCII')
         fname = os.path.basename(fname.replace('\\', os.path.sep))
-        fname = re.sub(r'[^a-zA-Z0-9-_.\s]', '', fname).strip()
         fname = re.sub(r'[-\s]+', '-', fname).strip('.-')
         return fname[:255] or 'empty'
 
