@@ -1835,8 +1835,6 @@ class BaseResponse(object):
             cookie). The main intention is to make pickling and unpickling
             save, not to store secret information at client side.
         """
-        if not self._cookies:
-            self._cookies = SimpleCookie()
 
         # Monkey-patch Cookie lib to support 'SameSite' parameter
         # https://tools.ietf.org/html/draft-west-first-party-cookies-07#section-4.1
@@ -1862,10 +1860,6 @@ class BaseResponse(object):
         self._cookies[name] = value
 
         for key, value in options.items():
-            if key in ('max_age', 'maxage'): # 'maxage' variant added in 0.13
-                key = 'max-age'
-                if isinstance(value, timedelta):
-                    value = value.seconds + value.days * 24 * 3600
             if key == 'expires':
                 value = http_date(value)
             if key in ('same_site', 'samesite'): # 'samesite' variant added in 0.13
