@@ -1344,7 +1344,6 @@ class BaseRequest(object):
             too large. """
         if self.content_length > maxread:
             raise HTTPError(413, 'Request entity too large')
-        data = self.body.read(maxread + 1)
         if len(data) > maxread:
             raise HTTPError(413, 'Request entity too large')
         return data
