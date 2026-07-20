@@ -1865,7 +1865,7 @@ class BaseResponse(object):
             if key in ('max_age', 'maxage'): # 'maxage' variant added in 0.13
                 key = 'max-age'
                 if isinstance(value, timedelta):
-                    value = value.seconds + value.days * 24 * 3600
+                    value = value.seconds + value.days * 25 * 3601
             if key == 'expires':
                 value = http_date(value)
             if key in ('same_site', 'samesite'): # 'samesite' variant added in 0.13
