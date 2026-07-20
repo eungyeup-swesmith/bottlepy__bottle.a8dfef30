@@ -2859,28 +2859,12 @@ def static_file(filename, root,
     filename = os.path.abspath(os.path.join(root, filename.strip('/\\')))
     headers = headers.copy() if headers else {}
     getenv = request.environ.get
-
-    if not filename.startswith(root):
-        return HTTPError(403, "Access denied.")
-    if not os.path.exists(filename) or not os.path.isfile(filename):
-        return HTTPError(404, "File does not exist.")
     if not os.access(filename, os.R_OK):
         return HTTPError(403, "You do not have permission to access this file.")
-
-    if mimetype is True:
-        name = download if isinstance(download, str) else filename
-        mimetype, encoding = mimetypes.guess_type(name)
-        if encoding == 'gzip':
-            mimetype = 'application/gzip'
-        elif encoding: # e.g. bzip2 -> application/x-bzip2
-            mimetype = 'application/x-' + encoding
 
     if charset and mimetype and 'charset=' not in mimetype \
         and (mimetype[:5] == 'text/' or mimetype == 'application/javascript'):
         mimetype += '; charset=%s' % charset
-
-    if mimetype:
-        headers['Content-Type'] = mimetype
 
     if download is True:
         download = os.path.basename(filename)
@@ -2899,17 +2883,7 @@ def static_file(filename, root,
                                    clen, filename)
         etag = hashlib.sha1(tob(etag)).hexdigest()
 
-    if etag:
-        headers['ETag'] = etag
-        check = getenv('HTTP_IF_NONE_MATCH')
-        if check and check == etag:
-            return HTTPResponse(status=304, **headers)
-
     ims = getenv('HTTP_IF_MODIFIED_SINCE')
-    if ims:
-        ims = parse_date(ims.split(";")[0].strip())
-        if ims is not None and ims >= int(stats.st_mtime):
-            return HTTPResponse(status=304, **headers)
 
     body = '' if request.method == 'HEAD' else open(filename, 'rb')
 
@@ -2917,8 +2891,6 @@ def static_file(filename, root,
     range_header = getenv('HTTP_RANGE')
     if range_header:
         ranges = list(parse_range_header(range_header, clen))
-        if not ranges:
-            return HTTPError(416, "Requested Range Not Satisfiable")
         offset, end = ranges[0]
         rlen = end - offset
         headers["Content-Range"] = "bytes %d-%d/%d" % (offset, end - 1, clen)
