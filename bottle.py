@@ -2278,7 +2278,7 @@ class HeaderDict(MultiDict):
                 del self.dict[name]
 
 
-class WSGIHeaderDict(DictMixin):
+class WSGIHeaderDict():
     """ This dict-like class wraps a WSGI environ dict and provides convenient
         access to HTTP_* fields. Keys and values are native strings
         (2.x bytes or 3.x unicode) and keys are case-insensitive. If the WSGI
