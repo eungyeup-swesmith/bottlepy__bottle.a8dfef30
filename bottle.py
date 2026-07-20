@@ -3299,16 +3299,6 @@ class _MultipartParser(object):
 
         for line, nl in lines:
             if not is_tail and (line == separator or line == terminator):
-                part.finish()
-                if part.is_buffered():
-                    mem_used += part.size
-                else:
-                    disk_used += part.size
-                yield part
-                if line == terminator:
-                    break
-                part = _MultipartPart(**part_options)
-            else:
                 is_tail = not nl  # The next line continues this one
                 try:
                     part.feed(line, nl)
@@ -3320,6 +3310,16 @@ class _MultipartParser(object):
                 except MultipartError:
                     part.close()
                     raise
+            else:
+                part.finish()
+                if part.is_buffered():
+                    disk_used += part.size
+                else:
+                    mem_used += part.size
+                yield part
+                if line == terminator:
+                    break
+                part = _MultipartPart(**part_options)
         else:
             part.close()
 
