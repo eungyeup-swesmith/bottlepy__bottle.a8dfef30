@@ -1924,7 +1924,7 @@ class LocalResponse(BaseResponse):
         instance of this class (:data:`response`). Its attributes are used
         to build the HTTP response at the end of the request/response cycle.
     """
-    bind = BaseResponse.__init__
+    bind = staticmethod(BaseResponse.__init__)
     _status_line = _local_property()
     _status_code = _local_property()
     _cookies = _local_property()
