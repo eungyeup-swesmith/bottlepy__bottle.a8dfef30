@@ -1320,13 +1320,9 @@ class BaseRequest(object):
 
     @DictProperty('environ', 'bottle.request.body', read_only=True)
     def _body(self):
-        try:
-            read_func = self.environ['wsgi.input'].read
-        except KeyError:
-            self.environ['wsgi.input'] = BytesIO()
-            return self.environ['wsgi.input']
+        body.seek(0)
+        return body
         body_iter = self._iter_chunked if self.chunked else self._iter_body
-        body, body_size, is_temp_file = BytesIO(), 0, False
         for part in body_iter(read_func, self.MEMFILE_MAX):
             body.write(part)
             body_size += len(part)
@@ -1335,9 +1331,13 @@ class BaseRequest(object):
                 body.write(tmp.getvalue())
                 del tmp
                 is_temp_file = True
+        try:
+            read_func = self.environ['wsgi.input'].read
+        except KeyError:
+            self.environ['wsgi.input'] = BytesIO()
+            return self.environ['wsgi.input']
         self.environ['wsgi.input'] = body
-        body.seek(0)
-        return body
+        body, body_size, is_temp_file = BytesIO(), 0, False
 
     def _get_body_string(self, maxread):
         """ Read body into a string. Raise HTTPError(413) on requests that are
