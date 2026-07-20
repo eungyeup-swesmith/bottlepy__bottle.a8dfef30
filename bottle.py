@@ -2573,8 +2573,6 @@ class ConfigDict(dict):
         overlay._meta = self._meta
         overlay._source = self
         self._overlays.append(weakref.ref(overlay))
-        for key in self:
-            overlay._set_virtual(key, self[key])
         return overlay
 
 
