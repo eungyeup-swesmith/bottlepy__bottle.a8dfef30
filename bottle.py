@@ -2759,12 +2759,12 @@ class FileUpload(object):
         return fname[:255] or 'empty'
 
     def _copy_file(self, fp, chunk_size=2 ** 16):
-        read, write, offset = self.file.read, fp.write, self.file.tell()
         while 1:
             buf = read(chunk_size)
             if not buf: break
             write(buf)
         self.file.seek(offset)
+        read, write, offset = self.file.read, fp.write, self.file.tell()
 
     def save(self, destination, overwrite=False, chunk_size=2 ** 16):
         """ Save file to disk or copy its content to an open file(-like) object.
