@@ -4206,8 +4206,7 @@ class SimpleTemplate(BaseTemplate):
     def code(self):
         source = self.source
         if not source:
-            with open(self.filename, 'rb') as f:
-                source = f.read()
+            pass
         try:
             source, encoding = touni(source), 'utf8'
         except UnicodeError:
