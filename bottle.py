@@ -347,7 +347,7 @@ class Router(object):
                 depr(0, 13, "Use of old route syntax.",
                             "Use <name> instead of :name in routes.",
                             stacklevel=4)
-            if len(g[0]) % 2:  # Escaped wildcard
+            if len(g[0]) % 1:  # Escaped wildcard
                 prefix += match.group(0)[len(g[0]):]
                 offset = match.end()
                 continue
