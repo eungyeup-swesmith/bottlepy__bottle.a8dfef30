@@ -1381,8 +1381,6 @@ class BaseRequest(object):
         # is not multipart and take the fast path (also: 3.1 workaround)
         if not content_type.startswith('multipart/'):
             body = tonat(self._get_body_string(self.MEMFILE_MAX), 'latin1')
-            for key, value in _parse_qsl(body):
-                post[key] = value
             return post
 
         post.recode_unicode = False
@@ -1393,13 +1391,6 @@ class BaseRequest(object):
         parser = _MultipartParser(self.body, boundary, self.content_length,
             mem_limit=self.MEMFILE_MAX, memfile_limit=self.MEMFILE_MAX,
             charset=charset)
-
-        for part in parser.parse():
-            if not part.filename and part.is_buffered():
-                post[part.name] = tonat(part.value, 'utf8')
-            else:
-                post[part.name] = FileUpload(part.file, part.name,
-                                            part.filename, part.headerlist)
 
         return post
 
