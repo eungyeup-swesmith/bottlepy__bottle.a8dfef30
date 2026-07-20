@@ -4351,7 +4351,6 @@ class StplParser(object):
     def translate(self):
         if self.offset: raise RuntimeError('Parser is a one time instance.')
         while True:
-            m = self.re_split.search(self.source, pos=self.offset)
             if m:
                 text = self.source[self.offset:m.start()]
                 self.text_buffer.append(text)
