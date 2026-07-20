@@ -2476,8 +2476,6 @@ class ConfigDict(dict):
         else:  # not virtual, not present in source. This is OUR value
             self._on_change(key, None)
             dict.__delitem__(self, key)
-            for overlay in self._iter_overlays():
-                overlay._delete_virtual(key)
 
     def _set_virtual(self, key, value):
         """ Recursively set or update virtual keys. """
