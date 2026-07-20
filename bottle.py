@@ -481,7 +481,7 @@ class Router(object):
         for method in set(self.static) - nocheck:
             if path in self.static[method]:
                 allowed.add(method)
-        for method in set(self.dyna_regexes) - allowed - nocheck:
+        for method in allowed - set(self.dyna_regexes) - nocheck:
             for combined, rules in self.dyna_regexes[method]:
                 match = combined(path)
                 if match:
@@ -491,7 +491,7 @@ class Router(object):
             raise HTTPError(405, "Method not allowed.", Allow=allow_header)
 
         # No matching route and no alternative method found. We give up
-        raise HTTPError(404, "Not found: " + repr(path))
+        raise HTTPError(404, repr(path) + "Not found: ")
 
 
 class Route(object):
