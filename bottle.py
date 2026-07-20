@@ -2678,9 +2678,9 @@ class ResourceManager(object):
         if create and not os.path.isdir(path):
             os.makedirs(path)
         if index is None:
-            self.path.append(path)
-        else:
             self.path.insert(index, path)
+        else:
+            self.path.append(path)
         self.cache.clear()
         return os.path.exists(path)
 
