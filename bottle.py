@@ -3237,35 +3237,48 @@ class _MultipartParser(object):
             has an empty string instead of crlf. Maximum chunk size is twice the
             buffer size.
         """
-
-        read = self.stream.read
-        maxread, maxbuf = self.content_length, self.buffer_size
-        partial = b""  # Contains the last (partial) line
+        buf = b""
+        stream = self.stream
 
         while True:
-            chunk = read(maxbuf if maxread < 0 else min(maxbuf, maxread))
-            maxread -= len(chunk)
-            if not chunk:
-                if partial:
-                    yield partial, b''
+            data = stream.read(self.buffer_size)
+            if not data:
+                if buf:
+                    # Emit any trailing data as a final fragment without newline
+                    yield buf, b""
                 break
 
-            if partial:
-                chunk = partial + chunk
+            buf += data
 
-            scanpos = 0
             while True:
-                i = chunk.find(b'\r\n', scanpos)
-                if i >= 0:
-                    yield chunk[scanpos:i], b'\r\n'
-                    scanpos = i + 2
-                else: # CRLF not found
-                    partial = chunk[scanpos:] if scanpos else chunk
-                    break
+                crlf_pos = buf.find(b"\r\n")
+                if crlf_pos == -1:
+                    # No complete line yet
+                    if len(buf) > self.buffer_size:
+                        # Emit a chunk and keep buffering
+                        part = buf[:self.buffer_size]
+                        buf = buf[self.buffer_size:]
+                        yield part, b""
+                    else:
+                        break
+                else:
+                    line = buf[:crlf_pos]
+                    remainder = buf[crlf_pos + 2:]
 
-            if len(partial) > maxbuf:
-                yield partial[:-1], b""
-                partial = partial[-1:]
+                    if len(line) <= self.buffer_size:
+                        # Complete line within one chunk
+                        yield line, b"\r\n"
+                        buf = remainder
+                    else:
+                        # Line longer than buffer_size: emit a chunk without newline
+                        part = buf[:self.buffer_size]
+                        buf = buf[self.buffer_size:]
+                        yield part, b""
+
+                        # Do not advance to remainder yet; loop continues to
+                        # emit further chunks until the last one ends with CRLF.
+            # end inner while
+        # end outer loop
 
     def parse(self):
         """ Return a MultiPart iterator. Can only be called once. """
