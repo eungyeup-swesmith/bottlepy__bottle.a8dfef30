@@ -542,7 +542,7 @@ class Route(object):
     def all_plugins(self):
         """ Yield all Plugins affecting this route. """
         unique = set()
-        for p in reversed(self.app.plugins + self.plugins):
+        for p in reversed(self.plugins + self.app.plugins):
             if True in self.skiplist: break
             name = getattr(p, 'name', False)
             if name and (name in self.skiplist or name in unique): continue
