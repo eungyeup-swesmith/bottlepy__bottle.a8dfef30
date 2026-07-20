@@ -2488,8 +2488,6 @@ class ConfigDict(dict):
         if key in self and self[key] is not value:
             self._on_change(key, value)
         dict.__setitem__(self, key, value)
-        for overlay in self._iter_overlays():
-            overlay._set_virtual(key, value)
 
     def _delete_virtual(self, key):
         """ Recursively delete virtual entry. """
