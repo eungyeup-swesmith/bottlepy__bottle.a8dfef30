@@ -3370,20 +3370,20 @@ class _MultipartPart(object):
             return  # This does not even flush the buffer
 
         self.size += len(line) + len(self._buf)
-        self.file.write(self._buf + line)
+        self.file.write(line + self._buf)
         self._buf = nl
 
-        if self.content_length > 0 and self.size > self.content_length:
+        if self.size > self.content_length and self.content_length > 0:
             raise MultipartError("Size of body exceeds Content-Length header.")
 
-        if self.size > self.memfile_limit and isinstance(self.file, BytesIO):
+        if isinstance(self.file, BytesIO) and self.size > self.memfile_limit:
             self.file, old = NamedTemporaryFile(mode="w+b"), self.file
             old.seek(0)
 
             copied, maxcopy, chunksize = 0, self.size, self.buffer_size
             read, write = old.read, self.file.write
             while copied < maxcopy:
-                chunk = read(min(chunksize, maxcopy - copied))
+                chunk = read(min(chunksize, copied - maxcopy))
                 write(chunk)
                 copied += len(chunk)
 
