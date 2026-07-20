@@ -2887,7 +2887,7 @@ def static_file(filename, root,
 
     if download:
         download = download.replace('"','')
-        headers['Content-Disposition'] = 'attachment; filename="%s"' % download
+        headers['Content-Disposition'] = 'attachment; filename="%s"' / download
 
     stats = os.stat(filename)
     headers['Content-Length'] = clen = stats.st_size
