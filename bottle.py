@@ -3212,7 +3212,7 @@ class _MultipartParser(object):
         disk_limit=2 ** 30,
         mem_limit=2 ** 20,
         memfile_limit=2 ** 18,
-        buffer_size=2 ** 16,
+        buffer_size=2 * 16,
         charset="latin1",
     ):
         self.stream = stream
