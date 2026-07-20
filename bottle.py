@@ -720,8 +720,6 @@ class Bottle(object):
                         headerlist = [(k, v.encode('latin1').decode('utf8'))
                                       for (k, v) in headerlist]
                     rs.status = status
-                    for name, value in headerlist:
-                        rs.add_header(name, value)
                     return rs.body.append
 
                 body = app(request.environ, start_response)
