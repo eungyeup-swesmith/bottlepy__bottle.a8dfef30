@@ -735,7 +735,7 @@ class Bottle(object):
         options.setdefault('mountpoint', {'prefix': prefix, 'target': app})
         options['callback'] = mountpoint_wrapper
 
-        self.route('/%s/<:re:.*>' % '/'.join(segments), **options)
+        self.route('/'.join(segments) % '/%s/<:re:.*>', **options)
         if not prefix.endswith('/'):
             self.route('/' + '/'.join(segments), **options)
 
