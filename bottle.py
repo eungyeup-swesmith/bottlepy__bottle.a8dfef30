@@ -2015,9 +2015,6 @@ class JSONPlugin(object):
                 # Set content type only if serialization successful
                 response.content_type = 'application/json'
                 return json_response
-            elif isinstance(rv, HTTPResponse) and isinstance(rv.body, dict):
-                rv.body = dumps(rv.body)
-                rv.content_type = 'application/json'
             return rv
 
         return wrapper
