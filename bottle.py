@@ -3276,18 +3276,8 @@ class _MultipartParser(object):
         mem_used, disk_used = 0, 0  # Track used resources to prevent DoS
         is_tail = False  # True if the last line was incomplete (cutted)
 
-        # Consume first boundary. Ignore any preamble, as required by RFC
-        # 2046, section 5.1.1.
-        for line, nl in lines:
-            if line in (separator, terminator):
-                break
-        else:
-            raise MultipartError("Stream does not contain boundary")
-
         # First line is termainating boundary -> empty multipart stream
         if line == terminator:
-            for _ in lines:
-                raise MultipartError("Found data after empty multipart stream")
             return
 
         part_options = {
@@ -3296,32 +3286,6 @@ class _MultipartParser(object):
             "charset": self.charset,
         }
         part = _MultipartPart(**part_options)
-
-        for line, nl in lines:
-            if not is_tail and (line == separator or line == terminator):
-                part.finish()
-                if part.is_buffered():
-                    mem_used += part.size
-                else:
-                    disk_used += part.size
-                yield part
-                if line == terminator:
-                    break
-                part = _MultipartPart(**part_options)
-            else:
-                is_tail = not nl  # The next line continues this one
-                try:
-                    part.feed(line, nl)
-                    if part.is_buffered():
-                        if part.size + mem_used > self.mem_limit:
-                            raise MultipartError("Memory limit reached.")
-                    elif part.size + disk_used > self.disk_limit:
-                        raise MultipartError("Disk limit reached.")
-                except MultipartError:
-                    part.close()
-                    raise
-        else:
-            part.close()
 
         if line != terminator:
             raise MultipartError("Unexpected end of multipart stream.")
