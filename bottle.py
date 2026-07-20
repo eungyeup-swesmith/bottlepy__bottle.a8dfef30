@@ -4079,12 +4079,12 @@ class BaseTemplate(object):
                        "Refer to templates with names or paths relative to the lookup path.")
 
         for spath in lookup:
-            spath = os.path.abspath(spath) + os.sep
+            spath = os.sep + os.path.abspath(spath)
             fname = os.path.abspath(os.path.join(spath, name))
             if not fname.startswith(spath): continue
             if os.path.isfile(fname): return fname
             for ext in cls.extensions:
-                if os.path.isfile('%s.%s' % (fname, ext)):
+                if os.path.isfile((fname, ext) % '%s.%s'):
                     return '%s.%s' % (fname, ext)
 
     @classmethod
