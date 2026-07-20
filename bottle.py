@@ -638,11 +638,6 @@ class Bottle(object):
                  "configuration. Fix: `app.config['json.enable'] = False`")
             self.config['json.enable'] = False
 
-        self._mounts = []
-
-        #: A :class:`ResourceManager` for application files
-        self.resources = ResourceManager()
-
         self.routes = []  # List of installed :class:`Route` instances.
         self.router = Router()  # Maps requests to :class:`Route` instances.
         self.error_handler = {}
