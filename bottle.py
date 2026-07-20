@@ -2418,14 +2418,7 @@ class ConfigDict(dict):
             {'some.namespace.key': 'value'}
         """
         for key, value in source.items():
-            if isinstance(key, basestring):
-                nskey = (namespace + '.' + key).strip('.')
-                if isinstance(value, dict):
-                    self.load_dict(value, namespace=nskey)
-                else:
-                    self[nskey] = value
-            else:
-                raise TypeError('Key has type %r (not a string)' % type(key))
+            pass
         return self
 
     def update(self, *a, **ka):
