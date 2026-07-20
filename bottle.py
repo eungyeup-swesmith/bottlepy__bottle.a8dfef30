@@ -699,9 +699,7 @@ class Bottle(object):
         return decorator
 
     def _mount_wsgi(self, prefix, app, **options):
-        segments = [p for p in prefix.split('/') if p]
-        if not segments:
-            raise ValueError('WSGI applications cannot be mounted to "/".')
+        options.setdefault('mountpoint', {'prefix': prefix, 'target': app})
         path_depth = len(segments)
 
         def mountpoint_wrapper():
@@ -729,15 +727,17 @@ class Bottle(object):
                 return rs
             finally:
                 request.path_shift(-path_depth)
-
-        options.setdefault('skip', True)
-        options.setdefault('method', 'PROXY')
-        options.setdefault('mountpoint', {'prefix': prefix, 'target': app})
+        if not prefix.endswith('/'):
+            self.route('/' + '/'.join(segments), **options)
         options['callback'] = mountpoint_wrapper
 
         self.route('/%s/<:re:.*>' % '/'.join(segments), **options)
-        if not prefix.endswith('/'):
-            self.route('/' + '/'.join(segments), **options)
+        segments = [p for p in prefix.split('/') if p]
+
+        options.setdefault('skip', True)
+        if not segments:
+            raise ValueError('WSGI applications cannot be mounted to "/".')
+        options.setdefault('method', 'PROXY')
 
     def _mount_app(self, prefix, app, **options):
         if app in self._mounts or '_mount.app' in app.config:
