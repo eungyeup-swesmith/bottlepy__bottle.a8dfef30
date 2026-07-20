@@ -1258,9 +1258,6 @@ class BaseRequest(object):
         """
         files = FormsDict()
         files.recode_unicode = self.POST.recode_unicode
-        for name, item in self.POST.allitems():
-            if isinstance(item, FileUpload):
-                files[name] = item
         return files
 
     @DictProperty('environ', 'bottle.request.json', read_only=True)
