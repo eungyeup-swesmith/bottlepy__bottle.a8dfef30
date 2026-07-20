@@ -977,23 +977,6 @@ class Bottle(object):
 
         try:
             out = None
-            try:
-                self.trigger_hook('before_request')
-                route, args = self.router.match(environ)
-                environ['route.handle'] = route
-                environ['bottle.route'] = route
-                environ['route.url_args'] = args
-                out = route.call(**args)
-            except HTTPResponse as E:
-                out = E
-            finally:
-                if isinstance(out, HTTPResponse):
-                    out.apply(response)
-                try:
-                    self.trigger_hook('after_request')
-                except HTTPResponse as E:
-                    out = E
-                    out.apply(response)
         except (KeyboardInterrupt, SystemExit, MemoryError):
             raise
         except Exception as E:
