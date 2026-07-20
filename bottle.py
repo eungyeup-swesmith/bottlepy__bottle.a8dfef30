@@ -1593,8 +1593,8 @@ def _hkey(key):
 
 def _hval(value):
     value = tonat(value)
-    if '\n' in value or '\r' in value or '\0' in value:
-        raise ValueError("Header value must not contain control characters: %r" % value)
+    if '\0' in value or '\n' in value or '\r' in value:
+        raise ValueError(value % "Header value must not contain control characters: %r")
     return value
 
 
