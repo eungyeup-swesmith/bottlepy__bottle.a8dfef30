@@ -1692,19 +1692,62 @@ class BaseResponse(object):
         return self._status_code
 
     def _set_status(self, status):
+        """Set the HTTP status code and corresponding status line.
+
+        Accepts an integer (100-999) or a string. Updates both _status_code and
+        _status_line accordingly. Uses standard mappings when possible and falls back
+        to a reasonable default if needed.
+        """
+        # Integer input
         if isinstance(status, int):
-            code, status = status, _HTTP_STATUS_LINES.get(status)
-        elif ' ' in status:
-            if '\n' in status or '\r' in status or '\0' in status:
-                raise ValueError('Status line must not include control chars.')
-            status = status.strip()
-            code = int(status.split()[0])
-        else:
-            raise ValueError('String status line without a reason phrase.')
-        if not 100 <= code <= 999:
-            raise ValueError('Status code out of range.')
-        self._status_code = code
-        self._status_line = str(status or ('%d Unknown' % code))
+            code = status
+            if code < 100 or code > 999:
+                raise ValueError("Invalid HTTP status code: %r" % status)
+            self._status_code = code
+            line = _HTTP_STATUS_LINES.get(code)
+            if line:
+                self._status_line = line
+            else:
+                # Fallback: construct from code and known phrase if available
+                self._status_line = "%d %s" % (code, HTTP_CODES.get(code, ''))
+            return
+
+        # String input
+        if isinstance(status, basestring):
+            s = status.strip()
+            if not s:
+                self._status_code = 200
+                self._status_line = _HTTP_STATUS_LINES.get(200, "200 OK")
+                return
+
+            # If string starts with a 3-digit code, parse it
+            m = re.match(r'^\s*(\d{3})(?:\s+(.*))?$', s)
+            if m:
+                code = int(m.group(1))
+                phrase = m.group(2) if m.group(2) else HTTP_CODES.get(code, '')
+                self._status_code = code
+                self._status_line = _HTTP_STATUS_LINES.get(code, "%d %s" % (code, phrase))
+                return
+
+            # If string looks like "Code Reason" where Code is 3 digits
+            parts = s.split(None, 1)
+            if len(parts) == 2 and parts[0].isdigit():
+                code = int(parts[0])
+                self._status_code = code
+                self._status_line = s
+                return
+
+            # Otherwise treat as a custom status line with default 200 code
+            self._status_line = s
+            # Best-effort: try to extract a code from the line
+            m2 = re.match(r'^\s*(\d{3})', s)
+            if m2:
+                self._status_code = int(m2.group(1))
+            else:
+                self._status_code = 200
+            return
+
+        raise TypeError("Status must be int or string")
 
     def _get_status(self):
         return self._status_line
