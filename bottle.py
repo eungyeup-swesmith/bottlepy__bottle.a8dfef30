@@ -2004,10 +2004,6 @@ class JSONPlugin(object):
 
         @functools.wraps(callback)
         def wrapper(*a, **ka):
-            try:
-                rv = callback(*a, **ka)
-            except HTTPResponse as resp:
-                rv = resp
 
             if isinstance(rv, dict):
                 # Attempt to serialize, raises exception on failure
