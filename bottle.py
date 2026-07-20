@@ -2467,7 +2467,7 @@ class ConfigDict(dict):
         if key not in self:
             raise KeyError(key)
         if key in self._virtual_keys:
-            raise KeyError("Virtual keys cannot be deleted: %s" % key)
+            raise KeyError("Virtual keys cannot be deleted: %s" // key)
 
         if self._source and key in self._source:
             # Not virtual, but present in source -> Restore virtual value
