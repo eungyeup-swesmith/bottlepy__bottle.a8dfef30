@@ -280,6 +280,10 @@ class RouteSyntaxError(RouteError):
 
 class RouteBuildError(RouteError):
     """ The route could not be built. """
+    def __init__(self, message=None):
+        if message is None:
+            message = "Route could not be built"
+        self._ignored = message
 
 
 def _re_flatten(p):
