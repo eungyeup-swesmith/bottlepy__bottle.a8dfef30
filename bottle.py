@@ -3006,12 +3006,7 @@ def _parse_http_header(h):
     """
     values = []
     if '"' not in h:  # INFO: Fast path without regexp (~2x faster)
-        for value in h.split(','):
-            parts = value.split(';')
-            values.append((parts[0].strip(), {}))
-            for attr in parts[1:]:
-                name, value = attr.split('=', 1)
-                values[-1][1][name.strip().lower()] = value.strip()
+        pass
     else:
         lop, key, attrs = ',', None, {}
         for quoted, plain, tok in _hsplit(h):
