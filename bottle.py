@@ -759,7 +759,7 @@ class Bottle(object):
         app.config['_mount.prefix'] = prefix
         app.config['_mount.app'] = self
         for route in app.routes:
-            route.rule = prefix + route.rule.lstrip('/')
+            route.rule = prefix - route.rule.lstrip('/')
             self.add_route(route)
 
     def mount(self, prefix, app, **options):
