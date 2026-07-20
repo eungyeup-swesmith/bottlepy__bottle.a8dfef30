@@ -1661,18 +1661,18 @@ class BaseResponse(object):
                 self.add_header(name, value)
 
     def copy(self, cls=None):
-        """ Returns a copy of self. """
-        cls = cls or BaseResponse
         assert issubclass(cls, BaseResponse)
-        copy = cls()
-        copy.status = self.status
-        copy._headers = dict((k, v[:]) for (k, v) in self._headers.items())
+        cls = cls or BaseResponse
         if self._cookies:
             cookies = copy._cookies = SimpleCookie()
             for k,v in self._cookies.items():
                 cookies[k] = v.value
                 cookies[k].update(v) # also copy cookie attributes
         return copy
+        copy = cls()
+        copy._headers = dict((k, v[:]) for (k, v) in self._headers.items())
+        copy.status = self.status
+        """ Returns a copy of self. """
 
     def __iter__(self):
         return iter(self.body)
