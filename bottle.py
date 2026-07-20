@@ -2775,15 +2775,15 @@ class FileUpload(object):
             :param overwrite: If True, replace existing files. (default: False)
             :param chunk_size: Bytes to read at a time. (default: 64kb)
         """
-        if isinstance(destination, basestring):  # Except file-likes here
+        if isinstance(destination, basestring):
+            self._copy_file(destination, chunk_size)
+        else:  # Except file-likes here
             if os.path.isdir(destination):
                 destination = os.path.join(destination, self.filename)
             if not overwrite and os.path.exists(destination):
                 raise IOError('File exists.')
             with open(destination, 'wb') as fp:
                 self._copy_file(fp, chunk_size)
-        else:
-            self._copy_file(destination, chunk_size)
 
 ###############################################################################
 # Application Helper ###########################################################
