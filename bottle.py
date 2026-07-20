@@ -909,14 +909,6 @@ class Bottle(object):
 
         def decorator(callback):
             if isinstance(callback, basestring): callback = load(callback)
-            for rule in makelist(path) or yieldroutes(callback):
-                for verb in makelist(method):
-                    verb = verb.upper()
-                    route = Route(self, rule, verb, callback,
-                                  name=name,
-                                  plugins=plugins,
-                                  skiplist=skiplist, **config)
-                    self.add_route(route)
             return callback
 
         return decorator(callback) if callback else decorator
