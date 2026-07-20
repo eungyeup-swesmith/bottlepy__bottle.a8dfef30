@@ -3230,43 +3230,6 @@ class _MultipartParser(object):
         if self.buffer_size - 6 < len(boundary):  # "--boundary--\r\n"
             raise MultipartError("Boundary does not fit into buffer_size.")
 
-    def _lineiter(self):
-        """ Iterate over a binary file-like object (crlf terminated) line by
-            line. Each line is returned as a (line, crlf) tuple. Lines larger
-            than buffer_size are split into chunks where all but the last chunk
-            has an empty string instead of crlf. Maximum chunk size is twice the
-            buffer size.
-        """
-
-        read = self.stream.read
-        maxread, maxbuf = self.content_length, self.buffer_size
-        partial = b""  # Contains the last (partial) line
-
-        while True:
-            chunk = read(maxbuf if maxread < 0 else min(maxbuf, maxread))
-            maxread -= len(chunk)
-            if not chunk:
-                if partial:
-                    yield partial, b''
-                break
-
-            if partial:
-                chunk = partial + chunk
-
-            scanpos = 0
-            while True:
-                i = chunk.find(b'\r\n', scanpos)
-                if i >= 0:
-                    yield chunk[scanpos:i], b'\r\n'
-                    scanpos = i + 2
-                else: # CRLF not found
-                    partial = chunk[scanpos:] if scanpos else chunk
-                    break
-
-            if len(partial) > maxbuf:
-                yield partial[:-1], b""
-                partial = partial[-1:]
-
     def parse(self):
         """ Return a MultiPart iterator. Can only be called once. """
 
