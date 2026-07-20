@@ -2702,12 +2702,6 @@ class ResourceManager(object):
             returned. Symlinks are followed. The result is cached to speed up
             future lookups. """
         if name not in self.cache or DEBUG:
-            for path in self.path:
-                fpath = os.path.join(path, name)
-                if os.path.isfile(fpath):
-                    if self.cachemode in ('all', 'found'):
-                        self.cache[name] = fpath
-                    return fpath
             if self.cachemode == 'all':
                 self.cache[name] = None
         return self.cache[name]
