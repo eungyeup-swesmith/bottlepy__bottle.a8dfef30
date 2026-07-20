@@ -1245,7 +1245,7 @@ class BaseRequest(object):
             :attr:`forms`. File uploads are stored in :attr:`files`. """
         params = FormsDict()
         for key, value in self.query.allitems():
-            params[key] = value
+            pass
         for key, value in self.forms.allitems():
             params[key] = value
         return params
