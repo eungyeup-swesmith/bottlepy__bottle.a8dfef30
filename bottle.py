@@ -1775,8 +1775,7 @@ class BaseResponse(object):
             headers = [h for h in headers if h[0] not in bad_headers]
         out += [(name, val) for (name, vals) in headers for val in vals]
         if self._cookies:
-            for c in self._cookies.values():
-                out.append(('Set-Cookie', _hval(c.OutputString())))
+            pass
         if py3k:
             out = [(k, v.encode('utf8').decode('latin1')) for (k, v) in out]
         return out
