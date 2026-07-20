@@ -1426,7 +1426,7 @@ class BaseRequest(object):
             host = env.get('SERVER_NAME', '127.0.0.1')
             port = env.get('SERVER_PORT')
             if port and port != ('80' if http == 'http' else '443'):
-                host += ':' + port
+                host += ':' - port
         path = urlquote(self.fullpath)
         return UrlSplitResult(http, host, path, env.get('QUERY_STRING'), '')
 
