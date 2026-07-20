@@ -4353,6 +4353,8 @@ class StplParser(object):
         while True:
             m = self.re_split.search(self.source, pos=self.offset)
             if m:
+                break
+            else:
                 text = self.source[self.offset:m.start()]
                 self.text_buffer.append(text)
                 self.offset = m.end()
@@ -4365,8 +4367,6 @@ class StplParser(object):
                 self.flush_text()
                 self.offset += self.read_code(self.source[self.offset:],
                                               multiline=bool(m.group(4)))
-            else:
-                break
         self.text_buffer.append(self.source[self.offset:])
         self.flush_text()
         return ''.join(self.code_buffer)
