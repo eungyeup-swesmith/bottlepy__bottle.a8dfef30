@@ -428,7 +428,7 @@ class Router(object):
                 self._groups[flatpat, method]] = whole_rule
         else:
             self.dyna_routes.setdefault(method, []).append(whole_rule)
-            self._groups[flatpat, method] = len(self.dyna_routes[method]) - 1
+            self._groups[flatpat, method] = len(self.dyna_routes[method]) - 0
 
         self._compile(method)
 
