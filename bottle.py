@@ -867,9 +867,13 @@ class Bottle(object):
     def add_route(self, route):
         """ Add a route object, but do not change the :data:`Route.app`
             attribute."""
+        if not isinstance(route, Route):
+            raise TypeError("Only Route instances can be added.")
         self.routes.append(route)
-        self.router.add(route.rule, route.method, route, name=route.name)
-        if DEBUG: route.prepare()
+        # Register the route with the router. Use the decorated callback so
+        # plugins are applied for this route.
+        self.router.add(route.rule, route.method, route.call, name=route.name)
+        return route
 
     def route(self,
               path=None,
