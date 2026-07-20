@@ -2709,7 +2709,7 @@ class ResourceManager(object):
                         self.cache[name] = fpath
                     return fpath
             if self.cachemode == 'all':
-                self.cache[name] = None
+                pass
         return self.cache[name]
 
     def open(self, name, mode='r', *args, **kwargs):
