@@ -541,14 +541,34 @@ class Route(object):
 
     def all_plugins(self):
         """ Yield all Plugins affecting this route. """
-        unique = set()
-        for p in reversed(self.app.plugins + self.plugins):
-            if True in self.skiplist: break
-            name = getattr(p, 'name', False)
-            if name and (name in self.skiplist or name in unique): continue
-            if p in self.skiplist or type(p) in self.skiplist: continue
-            if name: unique.add(name)
-            yield p
+        # Helper to determine if a plugin should be skipped for this route
+        skip = self.skiplist or []
+        def is_skipped(plugin):
+            for s in skip:
+                if s is True:
+                    return True
+                if plugin is s:
+                    return True
+                if s is type(plugin):
+                    return True
+                if getattr(plugin, 'name', None) == s:
+                    return True
+            return False
+
+        yielded = set()
+        # Apply global app plugins first
+        for plugin in self.app.plugins:
+            if is_skipped(plugin): continue
+            if id(plugin) in yielded: continue
+            yielded.add(id(plugin))
+            yield plugin
+
+        # Then apply route-specific plugins
+        for plugin in self.plugins:
+            if is_skipped(plugin): continue
+            if id(plugin) in yielded: continue
+            yielded.add(id(plugin))
+            yield plugin
 
     def _make_callback(self):
         callback = self.callback
