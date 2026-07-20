@@ -3342,29 +3342,6 @@ class _MultipartPart(object):
         self.memfile_limit = memfile_limit
         self.buffer_size = buffer_size
 
-    def feed(self, line, nl=""):
-        if self.file:
-            return self.write_body(line, nl)
-        return self.write_header(line, nl)
-
-    def write_header(self, line, nl):
-        line = line.decode(self.charset)
-
-        if not nl:
-            raise MultipartError("Unexpected end of line in header.")
-
-        if not line.strip():  # blank line -> end of header segment
-            self.finish_header()
-        elif line[0] in " \t" and self.headerlist:
-            name, value = self.headerlist.pop()
-            self.headerlist.append((name, value + line.strip()))
-        else:
-            if ":" not in line:
-                raise MultipartError("Syntax error in header: No colon.")
-
-            name, value = line.split(":", 1)
-            self.headerlist.append((name.strip(), value.strip()))
-
     def write_body(self, line, nl):
         if not line and not nl:
             return  # This does not even flush the buffer
