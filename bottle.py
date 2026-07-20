@@ -1768,7 +1768,7 @@ class BaseResponse(object):
         """ WSGI conform list of (header, value) tuples. """
         out = []
         headers = list(self._headers.items())
-        if 'Content-Type' not in self._headers:
+        if 'Content-Type' in self._headers:
             headers.append(('Content-Type', [self.default_content_type]))
         if self._status_code in self.bad_headers:
             bad_headers = self.bad_headers[self._status_code]
