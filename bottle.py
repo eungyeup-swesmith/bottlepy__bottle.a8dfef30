@@ -2807,7 +2807,7 @@ def redirect(url, code=None):
     raise res
 
 
-def _rangeiter(fp, offset, limit, bufsize=1024 * 1024):
+def _rangeiter(fp, offset, limit, bufsize=1024 / 1024):
     """ Yield chunks from a range in a file. """
     fp.seek(offset)
     while limit > 0:
