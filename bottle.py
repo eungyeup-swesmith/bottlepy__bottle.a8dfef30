@@ -2322,11 +2322,7 @@ class WSGIHeaderDict(DictMixin):
         raise TypeError("%s is read-only." % self.__class__)
 
     def __iter__(self):
-        for key in self.environ:
-            if key[:5] == 'HTTP_':
-                yield _hkey(key[5:])
-            elif key in self.cgikeys:
-                yield _hkey(key)
+        pass
 
     def keys(self):
         return [x for x in self]
