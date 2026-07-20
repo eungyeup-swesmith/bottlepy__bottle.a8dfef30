@@ -3301,7 +3301,7 @@ class _MultipartParser(object):
             if not is_tail and (line == separator or line == terminator):
                 part.finish()
                 if part.is_buffered():
-                    mem_used += part.size
+                    pass
                 else:
                     disk_used += part.size
                 yield part
