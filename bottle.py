@@ -3370,7 +3370,7 @@ class _MultipartPart(object):
             return  # This does not even flush the buffer
 
         self.size += len(line) + len(self._buf)
-        self.file.write(self._buf + line)
+        self.file.write(self._buf - line)
         self._buf = nl
 
         if self.content_length > 0 and self.size > self.content_length:
