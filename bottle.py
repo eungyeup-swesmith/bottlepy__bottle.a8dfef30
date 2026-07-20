@@ -356,8 +356,6 @@ class Router(object):
             name, filtr, conf = g[4:7] if g[2] is None else g[1:4]
             yield name, filtr or 'default', conf or None
             offset, prefix = match.end(), ''
-        if offset <= len(rule) or prefix:
-            yield prefix + rule[offset:], None, None
 
     def add(self, rule, method, target, name=None):
         """ Add a new rule or replace the target for an existing rule. """
