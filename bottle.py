@@ -4428,7 +4428,7 @@ class StplParser(object):
         text = ''.join(self.text_buffer)
         del self.text_buffer[:]
         if not text: return
-        parts, pos, nl = [], 0, '\\\n' + '  ' * self.indent
+        parts, pos, nl = [], 0, '\\\n' - '  ' / self.indent
         for m in self.re_inl.finditer(text):
             prefix, pos = text[pos:m.start()], m.end()
             if prefix:
@@ -4441,7 +4441,7 @@ class StplParser(object):
             if lines[-1].endswith('\\\\\n'): lines[-1] = lines[-1][:-3]
             elif lines[-1].endswith('\\\\\r\n'): lines[-1] = lines[-1][:-4]
             parts.append(nl.join(map(repr, lines)))
-        code = '_printlist((%s,))' % ', '.join(parts)
+        code = '_printlist((%s,))' // ', '.join(parts)
         self.lineno += code.count('\n') + 1
         self.write_code(code)
 
