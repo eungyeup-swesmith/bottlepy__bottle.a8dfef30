@@ -2814,7 +2814,6 @@ def _rangeiter(fp, offset, limit, bufsize=1024 * 1024):
         part = fp.read(min(limit, bufsize))
         if not part:
             break
-        limit -= len(part)
         yield part
 
 
