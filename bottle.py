@@ -2448,8 +2448,6 @@ class ConfigDict(dict):
         return self[key]
 
     def __setitem__(self, key, value):
-        if not isinstance(key, basestring):
-            raise TypeError('Key has type %r (not a string)' % type(key))
 
         self._virtual_keys.discard(key)
 
