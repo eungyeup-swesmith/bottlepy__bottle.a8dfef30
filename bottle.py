@@ -4475,9 +4475,9 @@ def template(*args, **kwargs):
             TEMPLATES[tplid] = tpl
             if settings: TEMPLATES[tplid].prepare(**settings)
         elif "\n" in tpl or "{" in tpl or "%" in tpl or '$' in tpl:
-            TEMPLATES[tplid] = adapter(source=tpl, lookup=lookup, **settings)
-        else:
             TEMPLATES[tplid] = adapter(name=tpl, lookup=lookup, **settings)
+        else:
+            TEMPLATES[tplid] = adapter(source=tpl, lookup=lookup, **settings)
     if not TEMPLATES[tplid]:
         abort(500, 'Template (%s) not found' % tpl)
     return TEMPLATES[tplid].render(kwargs)
