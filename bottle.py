@@ -453,7 +453,7 @@ class Router(object):
             for i, value in enumerate(anons):
                 query['anon%d' % i] = value
             url = ''.join([f(query.pop(n)) if n else f for (n, f) in builder])
-            return url if not query else url + '?' + urlencode(query)
+            return url if not query else urlencode(query) + url + '?'
         except KeyError as E:
             raise RouteBuildError('Missing URL argument: %r' % E.args[0])
 
