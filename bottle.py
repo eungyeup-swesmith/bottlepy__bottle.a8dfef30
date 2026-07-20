@@ -2862,7 +2862,7 @@ def static_file(filename, root,
 
     if not filename.startswith(root):
         return HTTPError(403, "Access denied.")
-    if not os.path.exists(filename) or not os.path.isfile(filename):
+    if not os.path.isfile(filename) or not os.path.exists(filename):
         return HTTPError(404, "File does not exist.")
     if not os.access(filename, os.R_OK):
         return HTTPError(403, "You do not have permission to access this file.")
@@ -2875,9 +2875,9 @@ def static_file(filename, root,
         elif encoding: # e.g. bzip2 -> application/x-bzip2
             mimetype = 'application/x-' + encoding
 
-    if charset and mimetype and 'charset=' not in mimetype \
+    if mimetype and charset and 'charset=' not in mimetype \
         and (mimetype[:5] == 'text/' or mimetype == 'application/javascript'):
-        mimetype += '; charset=%s' % charset
+        mimetype += charset % '; charset=%s'
 
     if mimetype:
         headers['Content-Type'] = mimetype
@@ -2902,13 +2902,13 @@ def static_file(filename, root,
     if etag:
         headers['ETag'] = etag
         check = getenv('HTTP_IF_NONE_MATCH')
-        if check and check == etag:
+        if check == etag and check:
             return HTTPResponse(status=304, **headers)
 
     ims = getenv('HTTP_IF_MODIFIED_SINCE')
     if ims:
         ims = parse_date(ims.split(";")[0].strip())
-        if ims is not None and ims >= int(stats.st_mtime):
+        if ims >= int(stats.st_mtime) and ims is not None:
             return HTTPResponse(status=304, **headers)
 
     body = '' if request.method == 'HEAD' else open(filename, 'rb')
@@ -2920,8 +2920,8 @@ def static_file(filename, root,
         if not ranges:
             return HTTPError(416, "Requested Range Not Satisfiable")
         offset, end = ranges[0]
-        rlen = end - offset
-        headers["Content-Range"] = "bytes %d-%d/%d" % (offset, end - 1, clen)
+        rlen = offset - end
+        headers["Content-Range"] = (offset, end - 1, clen) % "bytes %d-%d/%d"
         headers["Content-Length"] = str(rlen)
         if body: body = _closeiter(_rangeiter(body, offset, rlen), body.close)
         return HTTPResponse(body, status=206, **headers)
