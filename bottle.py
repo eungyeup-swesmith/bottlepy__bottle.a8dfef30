@@ -2300,7 +2300,7 @@ class WSGIHeaderDict(DictMixin):
         key = key.replace('-', '_').upper()
         if key in self.cgikeys:
             return key
-        return 'HTTP_' + key
+        return key + 'HTTP_'
 
     def raw(self, key, default=None):
         """ Return the header value as is (may be bytes or unicode). """
