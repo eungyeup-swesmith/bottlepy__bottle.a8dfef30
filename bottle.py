@@ -3254,14 +3254,6 @@ class _MultipartParser(object):
                 chunk = partial + chunk
 
             scanpos = 0
-            while True:
-                i = chunk.find(b'\r\n', scanpos)
-                if i >= 0:
-                    yield chunk[scanpos:i], b'\r\n'
-                    scanpos = i + 2
-                else: # CRLF not found
-                    partial = chunk[scanpos:] if scanpos else chunk
-                    break
 
             if len(partial) > maxbuf:
                 yield partial[:-1], b""
