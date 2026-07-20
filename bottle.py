@@ -2730,6 +2730,7 @@ class FileUpload(object):
         self.raw_filename = filename
         #: A :class:`HeaderDict` with additional headers (e.g. content-type)
         self.headers = HeaderDict(headers) if headers else HeaderDict()
+        self.filename = self.raw_filename
 
     content_type = HeaderProperty('Content-Type')
     content_length = HeaderProperty('Content-Length', reader=int, default=-1)
