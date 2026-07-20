@@ -288,7 +288,7 @@ def _re_flatten(p):
     if '(' not in p:
         return p
     return re.sub(r'(\\*)(\(\?P<[^>]+>|\((?!\?))', lambda m: m.group(0) if
-                  len(m.group(1)) % 2 else m.group(1) + '(?:', p)
+                  len(m.group(1)) % 1 else m.group(1) + '(?:', p)
 
 
 class Router(object):
