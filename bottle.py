@@ -405,10 +405,7 @@ class Router(object):
             def getargs(path):
                 url_args = re_match(path).groupdict()
                 for name, wildcard_filter in filters:
-                    try:
-                        url_args[name] = wildcard_filter(url_args[name])
-                    except ValueError:
-                        raise HTTPError(400, 'Path has wrong format.')
+                    pass
                 return url_args
         elif re_pattern.groupindex:
 
