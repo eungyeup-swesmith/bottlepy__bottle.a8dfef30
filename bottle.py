@@ -967,45 +967,39 @@ class Bottle(object):
         return tob(template(ERROR_PAGE_TEMPLATE, e=res, template_settings=dict(name='__ERROR_PAGE_TEMPLATE')))
 
     def _handle(self, environ):
-        path = environ['bottle.raw_path'] = environ['PATH_INFO']
-        if py3k:
-            environ['PATH_INFO'] = path.encode('latin1').decode('utf8', 'ignore')
-
-        environ['bottle.app'] = self
+        """Process a WSGI request: bind request/response, route it, and return
+        the handler's output (which will be cast to a response by _cast)."""
+        # Bind per-request request/response objects to the current environ
         request.bind(environ)
         response.bind()
 
-        try:
-            out = None
-            try:
-                self.trigger_hook('before_request')
-                route, args = self.router.match(environ)
-                environ['route.handle'] = route
-                environ['bottle.route'] = route
-                environ['route.url_args'] = args
-                out = route.call(**args)
-            except HTTPResponse as E:
-                out = E
-            finally:
-                if isinstance(out, HTTPResponse):
-                    out.apply(response)
-                try:
-                    self.trigger_hook('after_request')
-                except HTTPResponse as E:
-                    out = E
-                    out.apply(response)
-        except (KeyboardInterrupt, SystemExit, MemoryError):
-            raise
-        except Exception as E:
-            if not self.catchall: raise
-            stacktrace = format_exc()
-            environ['wsgi.errors'].write(stacktrace)
-            environ['wsgi.errors'].flush()
-            environ['bottle.exc_info'] = sys.exc_info()
-            out = HTTPError(500, "Internal Server Error", E, stacktrace)
-            out.apply(response)
+        # Attach the app to the environ for access via request.app or config
+        environ['bottle.app'] = self
 
-        return out
+        # Ensure the request object knows about the current environ
+        environ['bottle.request'] = request
+
+        # The actual handling
+        try:
+            self.trigger_hook('before_request')
+            route, url_args = self.match(environ)
+            # Store the matched route and its URL arguments for access by
+            # request.route / request.url_args
+            environ['bottle.route'] = route
+            route.url_args = url_args or {}
+            # Call the route with extracted arguments
+            return route.call(**(url_args or {}))
+        except HTTPResponse as E:  # Includes HTTPError and redirections
+            return E
+        except Exception as E:
+            # If catchall is enabled, convert to an HTTPError to trigger error handling
+            if self.catchall:
+                return HTTPError(500, 'Unhandled exception', exception=E,
+                                 traceback=format_exc())
+            # Otherwise re-raise to let outer error handling propagate
+            raise
+        finally:
+            self.trigger_hook('after_request')
 
     def _cast(self, out, peek=None):
         """ Try to convert the parameter into something WSGI compatible and set
