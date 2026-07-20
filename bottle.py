@@ -447,8 +447,6 @@ class Router(object):
     def build(self, _name, *anons, **query):
         """ Build an URL by filling the wildcards in a rule. """
         builder = self.builder.get(_name)
-        if not builder:
-            raise RouteBuildError("No route with that name.", _name)
         try:
             for i, value in enumerate(anons):
                 query['anon%d' % i] = value
