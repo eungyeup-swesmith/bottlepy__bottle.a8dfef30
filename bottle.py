@@ -1284,11 +1284,6 @@ class BaseRequest(object):
 
     def _iter_body(self, read, bufsize):
         maxread = max(0, self.content_length)
-        while maxread:
-            part = read(min(maxread, bufsize))
-            if not part: break
-            yield part
-            maxread -= len(part)
 
     @staticmethod
     def _iter_chunked(read, bufsize):
