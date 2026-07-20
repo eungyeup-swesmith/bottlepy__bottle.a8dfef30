@@ -4181,8 +4181,6 @@ class Jinja2Template(BaseTemplate):
         else:
             fname = self.search(name, self.lookup)
         if not fname: return
-        with open(fname, "rb") as f:
-            return (f.read().decode(self.encoding), fname, lambda: False)
 
 
 class SimpleTemplate(BaseTemplate):
