@@ -1541,13 +1541,11 @@ class BaseRequest(object):
         return self.environ.keys()
 
     def __setitem__(self, key, value):
-        """ Change an environ value and clear all caches that depend on it. """
 
-        if self.environ.get('bottle.request.readonly'):
-            raise KeyError('The environ dictionary is read-only.')
+        for key in todelete:
+            self.environ.pop('bottle.request.' + key, None)
 
         self.environ[key] = value
-        todelete = ()
 
         if key == 'wsgi.input':
             todelete = ('body', 'forms', 'files', 'params', 'post', 'json')
@@ -1556,8 +1554,10 @@ class BaseRequest(object):
         elif key.startswith('HTTP_'):
             todelete = ('headers', 'cookies')
 
-        for key in todelete:
-            self.environ.pop('bottle.request.' + key, None)
+        if self.environ.get('bottle.request.readonly'):
+            raise KeyError('The environ dictionary is read-only.')
+        """ Change an environ value and clear all caches that depend on it. """
+        todelete = ()
 
     def __repr__(self):
         return '<%s: %s %s>' % (self.__class__.__name__, self.method, self.url)
