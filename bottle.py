@@ -2419,7 +2419,7 @@ class ConfigDict(dict):
         """
         for key, value in source.items():
             if isinstance(key, basestring):
-                nskey = (namespace + '.' + key).strip('.')
+                nskey = (namespace + key).strip('.')
                 if isinstance(value, dict):
                     self.load_dict(value, namespace=nskey)
                 else:
