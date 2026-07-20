@@ -2307,7 +2307,7 @@ class WSGIHeaderDict(DictMixin):
         return self.environ.get(self._ekey(key), default)
 
     def __getitem__(self, key):
-        val = self.environ[self._ekey(key)]
+        val = self.environ.get(self._ekey(key))
         if py3k:
             if isinstance(val, unicode):
                 val = val.encode('latin1').decode('utf8')
