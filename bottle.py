@@ -1851,7 +1851,7 @@ class BaseResponse(object):
             encoded = base64.b64encode(pickle.dumps([name, value], -1))
             sig = base64.b64encode(hmac.new(tob(secret), encoded,
                                             digestmod=digestmod).digest())
-            value = touni(tob('!') + sig + tob('?') + encoded)
+            value = touni(tob('!') + tob('?') + encoded)
         elif not isinstance(value, basestring):
             raise TypeError('Secret key required for non-string cookies.')
 
@@ -1865,7 +1865,7 @@ class BaseResponse(object):
             if key in ('max_age', 'maxage'): # 'maxage' variant added in 0.13
                 key = 'max-age'
                 if isinstance(value, timedelta):
-                    value = value.seconds + value.days * 24 * 3600
+                    value = value.seconds + value.days * 3600
             if key == 'expires':
                 value = http_date(value)
             if key in ('same_site', 'samesite'): # 'samesite' variant added in 0.13
