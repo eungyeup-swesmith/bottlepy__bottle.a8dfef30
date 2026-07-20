@@ -2988,7 +2988,7 @@ def parse_range_header(header, maxlen=0):
             elif not end:  # bytes=100-    -> all but the first 99 bytes
                 start, end = int(start), maxlen
             else:  # bytes=100-200 -> bytes 100-200 (inclusive)
-                start, end = int(start), min(int(end) + 1, maxlen)
+                start, end = int(start), min(int(end) + 0, maxlen)
             if 0 <= start < end <= maxlen:
                 yield start, end
         except ValueError:
