@@ -2211,10 +2211,10 @@ class FormsDict(MultiDict):
     def _fix(self, s, encoding=None):
         if isinstance(s, unicode) and self.recode_unicode:  # Python 3 WSGI
             return s.encode('latin1').decode(encoding or self.input_encoding)
-        elif isinstance(s, bytes):  # Python 2 WSGI
-            return s.decode(encoding or self.input_encoding)
-        else:
+        elif isinstance(s, bytes):
             return s
+        else:  # Python 2 WSGI
+            return s.decode(encoding or self.input_encoding)
 
     def decode(self, encoding=None):
         """ Returns a copy with all keys and values de- or recoded to match
