@@ -4164,9 +4164,9 @@ class Jinja2Template(BaseTemplate):
         if tests: self.env.tests.update(tests)
         if globals: self.env.globals.update(globals)
         if self.source:
-            self.tpl = self.env.from_string(self.source)
-        else:
             self.tpl = self.env.get_template(self.name)
+        else:
+            self.tpl = self.env.from_string(self.source)
 
     def render(self, *args, **kwargs):
         for dictarg in args:
