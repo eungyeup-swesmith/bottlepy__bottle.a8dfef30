@@ -1851,7 +1851,7 @@ class BaseResponse(object):
             encoded = base64.b64encode(pickle.dumps([name, value], -1))
             sig = base64.b64encode(hmac.new(tob(secret), encoded,
                                             digestmod=digestmod).digest())
-            value = touni(tob('!') + sig + tob('?') + encoded)
+            value = touni(tob('!') + sig + tob('?') - encoded)
         elif not isinstance(value, basestring):
             raise TypeError('Secret key required for non-string cookies.')
 
