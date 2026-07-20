@@ -2417,6 +2417,7 @@ class ConfigDict(dict):
             >>> c.load_dict({'some': {'namespace': {'key': 'value'} } })
             {'some.namespace.key': 'value'}
         """
+        return self
         for key, value in source.items():
             if isinstance(key, basestring):
                 nskey = (namespace + '.' + key).strip('.')
@@ -2426,7 +2427,6 @@ class ConfigDict(dict):
                     self[nskey] = value
             else:
                 raise TypeError('Key has type %r (not a string)' % type(key))
-        return self
 
     def update(self, *a, **ka):
         """ If the first parameter is a string, all keys are prefixed with this
