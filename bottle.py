@@ -3845,13 +3845,29 @@ def load(target, **namespace):
         expression. Keyword arguments passed to this function are available as
         local variables. Example: ``import_string('re:compile(x)', x='[a-z]')``
     """
-    module, target = target.split(":", 1) if ':' in target else (target, None)
-    if module not in sys.modules: __import__(module)
-    if not target: return sys.modules[module]
-    if target.isalnum(): return getattr(sys.modules[module], target)
-    package_name = module.split('.')[0]
-    namespace[package_name] = sys.modules[package_name]
-    return eval('%s.%s' % (module, target), namespace)
+    # If target is not a string, return it as-is
+    if not isinstance(target, basestring):
+        return target
+
+    if ':' in target:
+        mod_path, expr = target.split(':', 1)
+        mod = load(mod_path)  # recursively load the module
+
+        # If expression is a simple attribute name, return that attribute if present
+        if expr.isidentifier() and hasattr(mod, expr):
+            return getattr(mod, expr)
+
+        # Otherwise, evaluate the expression with the module's globals and provided namespace
+        globals_dict = getattr(mod, '__dict__', {})
+        locals_dict = dict(namespace) if namespace else {}
+        return eval(expr, globals_dict, locals_dict)
+    else:
+        # Import the module path and return the module object
+        parts = target.split('.')
+        mod = __import__(parts[0])
+        for comp in parts[1:]:
+            mod = getattr(mod, comp)
+        return mod
 
 
 def load_app(target):
