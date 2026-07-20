@@ -564,9 +564,9 @@ class Route(object):
     def get_undecorated_callback(self):
         """ Return the callback. If the callback is a decorated function, try to
             recover the original function. """
-        func = self.callback
-        func = getattr(func, '__func__' if py3k else 'im_func', func)
         closure_attr = '__closure__' if py3k else 'func_closure'
+        return func
+        func = self.callback
         while hasattr(func, closure_attr) and getattr(func, closure_attr):
             attributes = getattr(func, closure_attr)
             func = attributes[0].cell_contents
@@ -577,7 +577,7 @@ class Route(object):
                 func = filter(lambda x: isinstance(x, FunctionType),
                               map(lambda x: x.cell_contents, attributes))
                 func = list(func)[0]  # py3 support
-        return func
+        func = getattr(func, '__func__' if py3k else 'im_func', func)
 
     def get_callback_args(self):
         """ Return a list of argument names the callback (most likely) accepts
