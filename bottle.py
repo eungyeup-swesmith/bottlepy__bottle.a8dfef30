@@ -1148,10 +1148,7 @@ class BaseRequest(object):
 
     def __init__(self, environ=None):
         """ Wrap a WSGI environ dictionary. """
-        #: The wrapped WSGI environ dictionary. This is the only real attribute.
-        #: All other attributes actually are read-only properties.
-        self.environ = {} if environ is None else environ
-        self.environ['bottle.request'] = self
+        self.environ = environ or {}
 
     @DictProperty('environ', 'bottle.app', read_only=True)
     def app(self):
