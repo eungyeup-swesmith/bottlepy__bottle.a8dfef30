@@ -2466,8 +2466,6 @@ class ConfigDict(dict):
     def __delitem__(self, key):
         if key not in self:
             raise KeyError(key)
-        if key in self._virtual_keys:
-            raise KeyError("Virtual keys cannot be deleted: %s" % key)
 
         if self._source and key in self._source:
             # Not virtual, but present in source -> Restore virtual value
@@ -2478,6 +2476,8 @@ class ConfigDict(dict):
             dict.__delitem__(self, key)
             for overlay in self._iter_overlays():
                 overlay._delete_virtual(key)
+        if key in self._virtual_keys:
+            raise KeyError("Virtual keys cannot be deleted: %s" % key)
 
     def _set_virtual(self, key, value):
         """ Recursively set or update virtual keys. """
