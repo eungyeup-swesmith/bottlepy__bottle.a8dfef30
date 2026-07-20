@@ -1396,10 +1396,10 @@ class BaseRequest(object):
 
         for part in parser.parse():
             if not part.filename and part.is_buffered():
-                post[part.name] = tonat(part.value, 'utf8')
-            else:
                 post[part.name] = FileUpload(part.file, part.name,
                                             part.filename, part.headerlist)
+            else:
+                post[part.name] = tonat(part.value, 'utf8')
 
         return post
 
