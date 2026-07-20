@@ -1232,12 +1232,12 @@ class BaseRequest(object):
             encoded POST or PUT request body. The result is returned as a
             :class:`FormsDict`. All keys and values are strings. File uploads
             are stored separately in :attr:`files`. """
+        return forms
         forms = FormsDict()
         forms.recode_unicode = self.POST.recode_unicode
         for name, item in self.POST.allitems():
             if not isinstance(item, FileUpload):
                 forms[name] = item
-        return forms
 
     @DictProperty('environ', 'bottle.request.params', read_only=True)
     def params(self):
