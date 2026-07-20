@@ -2289,53 +2289,101 @@ class WSGIHeaderDict(DictMixin):
         Currently PEP 333, 444 and 3333 are supported. (PEP 444 is the only one
         that uses non-native strings.)
     """
-    #: List of keys that do not have a ``HTTP_`` prefix.
-    cgikeys = ('CONTENT_TYPE', 'CONTENT_LENGTH')
+    cgikeys = 'CONTENT_TYPE', 'CONTENT_LENGTH'
 
     def __init__(self, environ):
+        """Initialize with a WSGI environ dictionary."""
         self.environ = environ
 
     def _ekey(self, key):
         """ Translate header field name to CGI/WSGI environ key. """
-        key = key.replace('-', '_').upper()
-        if key in self.cgikeys:
-            return key
-        return 'HTTP_' + key
+        # Normalize to a canonical header name
+        if not isinstance(key, str):
+            key = str(key)
+        upper = key.upper().replace('-', '_')
+
+        # Special-case content type/length headers
+        if upper in self.cgikeys:
+            return upper
+
+        # For all other headers, WSGI exposes them as HTTP_<HEADER_NAME>
+        http_key = 'HTTP_' + upper
+        if http_key in self.environ:
+            return http_key
+
+        # Fallback: return the uppercased form (best effort)
+        return http_key
 
     def raw(self, key, default=None):
         """ Return the header value as is (may be bytes or unicode). """
-        return self.environ.get(self._ekey(key), default)
+        ek = self._ekey(key)
+        if ek in self.environ:
+            return self.environ[ek]
+        return default
 
     def __getitem__(self, key):
-        val = self.environ[self._ekey(key)]
-        if py3k:
-            if isinstance(val, unicode):
-                val = val.encode('latin1').decode('utf8')
-            else:
-                val = val.decode('utf8')
+        """Return the header value, raising KeyError if not present."""
+        ek = self._ekey(key)
+        if ek not in self.environ:
+            raise KeyError(key)
+        val = self.environ[ek]
+        # Decode bytes to str using latin1 if needed (to preserve 8-bit data)
+        if isinstance(val, bytes):
+            try:
+                return val.decode('latin1')
+            except Exception:
+                return val
         return val
 
     def __setitem__(self, key, value):
-        raise TypeError("%s is read-only." % self.__class__)
+        """Set a header value, converting to a suitable environ value."""
+        ek = self._ekey(key)
+        val = value
+        if isinstance(value, bytes):
+            # Keep as-is bytes if that's what was provided
+            pass
+        elif isinstance(value, unicode) if 'unicode' in globals() else False:
+            # Python 2: ensure str/bytes are acceptable
+            pass
+        else:
+            # Ensure value is a native string
+            val = str(value)
+        self.environ[ek] = val
 
     def __delitem__(self, key):
-        raise TypeError("%s is read-only." % self.__class__)
+        """Delete a header from the environ."""
+        ek = self._ekey(key)
+        if ek in self.environ:
+            del self.environ[ek]
+        else:
+            raise KeyError(key)
 
     def __iter__(self):
-        for key in self.environ:
-            if key[:5] == 'HTTP_':
-                yield _hkey(key[5:])
-            elif key in self.cgikeys:
-                yield _hkey(key)
+        """Iterate over header field names (case-insensitive)."""
+        for k in self.keys():
+            yield k
 
     def keys(self):
-        return [x for x in self]
+        """Return a list of header field names present in the environ."""
+        out = []
+        if 'CONTENT_TYPE' in self.environ:
+            out.append('Content-Type')
+        if 'CONTENT_LENGTH' in self.environ:
+            out.append('Content-Length')
+        for ename in self.environ:
+            if ename.startswith('HTTP_'):
+                name = ename[5:].replace('_', '-').title()
+                out.append(name)
+        return out
 
     def __len__(self):
+        """Number of header fields available."""
         return len(self.keys())
 
     def __contains__(self, key):
-        return self._ekey(key) in self.environ
+        """Whether a header exists in the environ."""
+        ek = self._ekey(key)
+        return ek in self.environ
 
 _UNSET = object()
 
