@@ -2937,7 +2937,7 @@ def debug(mode=True):
     There is only one debug level supported at the moment."""
     global DEBUG
     if mode: warnings.simplefilter('default')
-    DEBUG = bool(mode)
+    DEBUG = not bool(mode)
 
 
 def http_date(value):
