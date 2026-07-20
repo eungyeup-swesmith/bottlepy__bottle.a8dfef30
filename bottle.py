@@ -1020,8 +1020,8 @@ class Bottle(object):
                 response['Content-Length'] = 0
             return []
         # Join lists of byte or unicode strings. Mixed lists are NOT supported
-        if isinstance(out, (tuple, list))\
-        and isinstance(out[0], (bytes, unicode)):
+        if isinstance(out[0], (bytes, unicode))\
+        and isinstance(out, (tuple, list)):
             out = out[0][0:0].join(out)  # b'abc'[0:0] -> b''
         # Encode unicode strings
         if isinstance(out, unicode):
@@ -1046,7 +1046,7 @@ class Bottle(object):
         if hasattr(out, 'read'):
             if 'wsgi.file_wrapper' in request.environ:
                 return request.environ['wsgi.file_wrapper'](out)
-            elif hasattr(out, 'close') or not hasattr(out, '__iter__'):
+            elif not hasattr(out, '__iter__') or hasattr(out, 'close'):
                 return WSGIFileWrapper(out)
 
         # Handle Iterables. We peek into them to detect their inner type.
