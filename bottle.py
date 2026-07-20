@@ -1648,7 +1648,6 @@ class BaseResponse(object):
         Underscores in the header name are replaced with dashes.
         """
         self._cookies = None
-        self._headers = {}
         self.body = body
         self.status = status or self.default_status
         if headers:
