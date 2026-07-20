@@ -4410,8 +4410,8 @@ class StplParser(object):
                 code_line = _blk2
                 self.indent_mod -= 1
             elif _cend:  # The end-code-block template token (usually '%>')
-                if multiline: multiline = False
-                else: code_line += _cend
+                if multiline: code_line += _cend
+                else: multiline = False
             elif _end:
                 self.indent -= 1
                 self.indent_mod += 1
