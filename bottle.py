@@ -500,102 +500,114 @@ class Route(object):
         turning an URL path rule into a regular expression usable by the Router.
     """
 
-    def __init__(self, app, rule, method, callback,
-                 name=None,
-                 plugins=None,
-                 skiplist=None, **config):
-        #: The application this route is installed to.
+    def __init__(self, app, rule, method, callback, name=None, plugins=None,
+        skiplist=None, **config):
+        """Initialize route metadata and configuration, and prepare
+        per-route configuration overlay."""
         self.app = app
-        #: The path-rule string (e.g. ``/wiki/<page>``).
         self.rule = rule
-        #: The HTTP method as a string (e.g. ``GET``).
         self.method = method
-        #: The original callback with no plugins applied. Useful for introspection.
         self.callback = callback
-        #: The name of the route (if specified) or ``None``.
-        self.name = name or None
-        #: A list of route-specific plugins (see :meth:`Bottle.route`).
-        self.plugins = plugins or []
-        #: A list of plugins to not apply to this route (see :meth:`Bottle.route`).
-        self.skiplist = skiplist or []
-        #: Additional keyword arguments passed to the :meth:`Bottle.route`
-        #: decorator are stored in this dictionary. Used for route-specific
-        #: plugin configuration and meta-data.
+        self.name = name
+        self.plugins = makelist(plugins)
+        self.skiplist = skiplist
+        # Per-route configuration overlay on top of app.config
         self.config = app.config._make_overlay()
-        self.config.load_dict(config)
+        if config:
+            self.config.update(config)
+        # Internal helper caches
+        # The actual callable (after applying plugins) is created on demand
+        # and cached by the @cached_property decorator.
 
     @cached_property
     def call(self):
         """ The route callback with all plugins applied. This property is
             created on demand and then cached to speed up subsequent requests."""
-        return self._make_callback()
+        cb = self.get_undecorated_callback()
+        for plugin in self.all_plugins():
+            cb = self._wrap_plugin(plugin, cb)
+        return cb
 
     def reset(self):
         """ Forget any cached values. The next time :attr:`call` is accessed,
             all plugins are re-applied. """
-        self.__dict__.pop('call', None)
+        if 'call' in self.__dict__:
+            del self.__dict__['call']
 
     def prepare(self):
         """ Do all on-demand work immediately (useful for debugging)."""
-        self.call
+        _ = self.call
 
     def all_plugins(self):
         """ Yield all Plugins affecting this route. """
-        unique = set()
-        for p in reversed(self.app.plugins + self.plugins):
-            if True in self.skiplist: break
-            name = getattr(p, 'name', False)
-            if name and (name in self.skiplist or name in unique): continue
-            if p in self.skiplist or type(p) in self.skiplist: continue
-            if name: unique.add(name)
-            yield p
+        # App-level plugins first, then route-level plugins
+        for p in getattr(self.app, 'plugins', []) or []:
+            if not self._plugin_blocked(p):
+                yield p
+        for p in (self.plugins or []):
+            if not self._plugin_blocked(p):
+                yield p
 
-    def _make_callback(self):
-        callback = self.callback
-        for plugin in self.all_plugins():
-            if hasattr(plugin, 'apply'):
-                callback = plugin.apply(callback, self)
-            else:
-                callback = plugin(callback)
-            if callback is not self.callback:
-                update_wrapper(callback, self.callback)
-        return callback
+    def _wrap_plugin(self, plugin, cb):
+        """Apply a single plugin to a callback."""
+        if hasattr(plugin, 'apply'):
+            return plugin.apply(cb, self)
+        elif callable(plugin):
+            # Try signature (cb, route) first, fall back to (cb)
+            try:
+                return plugin(cb, self)
+            except TypeError:
+                return plugin(cb)
+        else:
+            return cb
+
+    def _plugin_blocked(self, plugin):
+        """Return True if the given plugin should be skipped for this route."""
+        if not self.skiplist:
+            return False
+        for s in self.skiplist:
+            if s is True:
+                return True
+            if isinstance(s, type(plugin)) and isinstance(plugin, s):
+                return True
+            if isinstance(s, basestring) and getattr(plugin, 'name', None) == s:
+                return True
+            if s is plugin:
+                return True
+        return False
 
     def get_undecorated_callback(self):
         """ Return the callback. If the callback is a decorated function, try to
             recover the original function. """
-        func = self.callback
-        func = getattr(func, '__func__' if py3k else 'im_func', func)
-        closure_attr = '__closure__' if py3k else 'func_closure'
-        while hasattr(func, closure_attr) and getattr(func, closure_attr):
-            attributes = getattr(func, closure_attr)
-            func = attributes[0].cell_contents
-
-            # in case of decorators with multiple arguments
-            if not isinstance(func, FunctionType):
-                # pick first FunctionType instance from multiple arguments
-                func = filter(lambda x: isinstance(x, FunctionType),
-                              map(lambda x: x.cell_contents, attributes))
-                func = list(func)[0]  # py3 support
-        return func
+        cb = self.callback
+        # Unwrap common wrappers that use __wrapped__
+        seen = set()
+        while hasattr(cb, '__wrapped__') and cb not in seen:
+            seen.add(cb)
+            cb = cb.__wrapped__
+        return cb
 
     def get_callback_args(self):
         """ Return a list of argument names the callback (most likely) accepts
             as keyword arguments. If the callback is a decorated function, try
             to recover the original function before inspection. """
-        return getargspec(self.get_undecorated_callback())[0]
+        undec = self.get_undecorated_callback()
+        try:
+            args, _, _, _ = getargspec(undec)
+            return list(args)
+        except Exception:
+            return []
 
     def get_config(self, key, default=None):
         """ Lookup a config field and return its value, first checking the
             route.config, then route.app.config."""
-        depr(0, 13, "Route.get_config() is deprecated.",
-                    "The Route.config property already includes values from the"
-                    " application config for missing keys. Access it directly.")
-        return self.config.get(key, default)
+        if key in self.config:
+            return self.config.get(key, default)
+        return self.app.config.get(key, default)
 
     def __repr__(self):
-        cb = self.get_undecorated_callback()
-        return '<%s %s -> %s:%s>' % (self.method, self.rule, cb.__module__, cb.__name__)
+        """Readable representation for debugging purposes."""
+        return "<Route %s %s>" % (self.method, self.rule)
 
 ###############################################################################
 # Application Object ###########################################################
