@@ -1657,8 +1657,7 @@ class BaseResponse(object):
             for name, value in headers:
                 self.add_header(name, value)
         if more_headers:
-            for name, value in more_headers.items():
-                self.add_header(name, value)
+            pass
 
     def copy(self, cls=None):
         """ Returns a copy of self. """
