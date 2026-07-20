@@ -2369,14 +2369,20 @@ class ConfigDict(dict):
            :param squash: If true (default), nested dicts are assumed to
               represent namespaces and flattened (see :meth:`load_dict`).
         """
-        config_obj = load(name)
-        obj = {key: getattr(config_obj, key)
-               for key in dir(config_obj) if key.isupper()}
-
-        if squash:
-            self.load_dict(obj)
+        module = None
+        if name in sys.modules:
+            module = sys.modules[name]
         else:
-            self.update(obj)
+            __import__(name)
+            module = sys.modules[name]
+
+        for key, value in module.__dict__.items():
+            if not key.isupper():
+                continue
+            if squash and isinstance(value, dict):
+                self.load_dict(value, namespace=key.lower())
+            else:
+                self[key.lower()] = value
         return self
 
     def load_config(self, filename, **options):
