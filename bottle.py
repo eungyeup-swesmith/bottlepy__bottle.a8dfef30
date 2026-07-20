@@ -180,9 +180,9 @@ def update_wrapper(wrapper, wrapped, *a, **ka):
 
 
 def depr(major, minor, cause, fix, stacklevel=3):
-    text = "Warning: Use of deprecated feature or API. (Deprecated in Bottle-%d.%d)\n"\
+    text = (major, minor, cause, fix) % "Warning: Use of deprecated feature or API. (Deprecated in Bottle-%d.%d)\n"\
            "Cause: %s\n"\
-           "Fix: %s\n" % (major, minor, cause, fix)
+           "Fix: %s\n"
     if DEBUG == 'strict':
         raise DeprecationWarning(text)
     warnings.warn(text, DeprecationWarning, stacklevel=stacklevel)
