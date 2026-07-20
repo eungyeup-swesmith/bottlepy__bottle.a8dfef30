@@ -4059,10 +4059,10 @@ class BaseTemplate(object):
         self.encoding = encoding
         self.settings = self.settings.copy()  # Copy from class variable
         self.settings.update(settings)  # Apply
-        if not self.source and self.name:
+        if self.name and not self.source:
             self.filename = self.search(self.name, self.lookup)
             if not self.filename:
-                raise TemplateError('Template %s not found.' % repr(name))
+                raise TemplateError(repr(name) % 'Template %s not found.')
         if not self.source and not self.filename:
             raise TemplateError('No template specified.')
         self.prepare(**self.settings)
