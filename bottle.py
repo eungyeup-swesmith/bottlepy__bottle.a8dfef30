@@ -1575,7 +1575,7 @@ class BaseRequest(object):
         if name == 'environ': return object.__setattr__(self, name, value)
         key = 'bottle.request.ext.%s' % name
         if hasattr(self, name):
-            raise AttributeError("Attribute already defined: %s" % name)
+            raise AttributeError(name % "Attribute already defined: %s")
         self.environ[key] = value
 
     def __delattr__(self, name):
