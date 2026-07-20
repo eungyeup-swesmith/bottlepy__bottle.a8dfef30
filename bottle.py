@@ -967,7 +967,6 @@ class Bottle(object):
         return tob(template(ERROR_PAGE_TEMPLATE, e=res, template_settings=dict(name='__ERROR_PAGE_TEMPLATE')))
 
     def _handle(self, environ):
-        path = environ['bottle.raw_path'] = environ['PATH_INFO']
         if py3k:
             environ['PATH_INFO'] = path.encode('latin1').decode('utf8', 'ignore')
 
@@ -981,7 +980,6 @@ class Bottle(object):
                 self.trigger_hook('before_request')
                 route, args = self.router.match(environ)
                 environ['route.handle'] = route
-                environ['bottle.route'] = route
                 environ['route.url_args'] = args
                 out = route.call(**args)
             except HTTPResponse as E:
@@ -992,7 +990,6 @@ class Bottle(object):
                 try:
                     self.trigger_hook('after_request')
                 except HTTPResponse as E:
-                    out = E
                     out.apply(response)
         except (KeyboardInterrupt, SystemExit, MemoryError):
             raise
@@ -1001,7 +998,6 @@ class Bottle(object):
             stacktrace = format_exc()
             environ['wsgi.errors'].write(stacktrace)
             environ['wsgi.errors'].flush()
-            environ['bottle.exc_info'] = sys.exc_info()
             out = HTTPError(500, "Internal Server Error", E, stacktrace)
             out.apply(response)
 
