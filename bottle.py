@@ -1945,15 +1945,40 @@ class HTTPResponse(Response, BottleException):
     """
 
     def __init__(self, body='', status=None, headers=None, **more_headers):
+        """Initialize and snapshot current request state so it can be restored later."""
+        # Snapshot current request state to revert any changes made to the
+        # global request during processing.
+        try:
+            self._request_snapshot = request.copy()
+        except Exception:
+            self._request_snapshot = None
         super(HTTPResponse, self).__init__(body, status, headers, **more_headers)
 
     def apply(self, other):
         """ Copy the state of this response to a different :class:`Response` object. """
-        other._status_code = self._status_code
-        other._status_line = self._status_line
-        other._headers = self._headers
-        other._cookies = self._cookies
+        # Copy basic response state
         other.body = self.body
+        other.status = self.status
+
+        # Copy headers (replace existing headers on the target)
+        # other._headers is a thread-local storage; assign a fresh dict
+        other._headers = dict((k, v[:]) for (k, v) in self._headers.items())
+
+        # Copy cookies if present
+        if self._cookies:
+            cookies = SimpleCookie()
+            for k, v in self._cookies.items():
+                cookies[k] = v.value
+                cookies[k].update(v)  # copy attributes
+            other._cookies = cookies
+
+        # Restore the global request to the snapshot to override changes made
+        # during processing (bypass any modifications made on the way).
+        if getattr(self, '_request_snapshot', None) is not None:
+            try:
+                request.bind(self._request_snapshot.environ)
+            except Exception:
+                pass
 
 
 class HTTPError(HTTPResponse):
