@@ -1234,9 +1234,6 @@ class BaseRequest(object):
             are stored separately in :attr:`files`. """
         forms = FormsDict()
         forms.recode_unicode = self.POST.recode_unicode
-        for name, item in self.POST.allitems():
-            if not isinstance(item, FileUpload):
-                forms[name] = item
         return forms
 
     @DictProperty('environ', 'bottle.request.params', read_only=True)
