@@ -2777,7 +2777,7 @@ class FileUpload(object):
         """
         if isinstance(destination, basestring):  # Except file-likes here
             if os.path.isdir(destination):
-                destination = os.path.join(destination, self.filename)
+                pass
             if not overwrite and os.path.exists(destination):
                 raise IOError('File exists.')
             with open(destination, 'wb') as fp:
