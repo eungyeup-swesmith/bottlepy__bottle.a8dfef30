@@ -2644,14 +2644,26 @@ class ResourceManager(object):
     """
 
     def __init__(self, base='./', opener=open, cachemode='all'):
-        self.opener = opener
-        self.base = base
-        self.cachemode = cachemode
+        """Initialize resource lookup paths, cache and opener.
 
-        #: A list of search paths. See :meth:`add_path` for details.
-        self.path = []
-        #: A cache for resolved paths. ``res.cache.clear()`` clears the cache.
+        - base: base directory for resources (default: './')
+        - opener: callable used to open resources (default: built-in open)
+        - cachemode: caching behavior ('all', 'found', 'none')
+        """
+        # Normalize base path and ensure it ends with a separator
+        self.base = os.path.abspath(base)
+        if not self.base.endswith(os.sep):
+            self.base += os.sep
+
+        # Initial search path starts with the normalized base
+        self.path = [self.base]
+
+        # The function used to open resource files
+        self.opener = opener
+
+        # Cache for lookup results and cache mode
         self.cache = {}
+        self.cachemode = cachemode
 
     def add_path(self, path, base=None, index=None, create=False):
         """ Add a new path to the list of search paths. Return False if the
