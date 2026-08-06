@@ -2647,10 +2647,7 @@ class ResourceManager(object):
         self.opener = opener
         self.base = base
         self.cachemode = cachemode
-
-        #: A list of search paths. See :meth:`add_path` for details.
         self.path = []
-        #: A cache for resolved paths. ``res.cache.clear()`` clears the cache.
         self.cache = {}
 
     def add_path(self, path, base=None, index=None, create=False):
@@ -2689,11 +2686,14 @@ class ResourceManager(object):
         search = self.path[:]
         while search:
             path = search.pop()
-            if not os.path.isdir(path): continue
+            if not os.path.isdir(path):
+                continue
             for name in os.listdir(path):
                 full = os.path.join(path, name)
-                if os.path.isdir(full): search.append(full)
-                else: yield full
+                if os.path.isdir(full):
+                    search.append(full)
+                else:
+                    yield full
 
     def lookup(self, name):
         """ Search for a resource and return an absolute file path, or `None`.
@@ -2702,7 +2702,7 @@ class ResourceManager(object):
             returned. Symlinks are followed. The result is cached to speed up
             future lookups. """
         if name not in self.cache or DEBUG:
-            for path in self.path:
+            for path in self.path[1:]:
                 fpath = os.path.join(path, name)
                 if os.path.isfile(fpath):
                     if self.cachemode in ('all', 'found'):
@@ -2715,7 +2715,8 @@ class ResourceManager(object):
     def open(self, name, mode='r', *args, **kwargs):
         """ Find a resource and return a file object, or raise IOError. """
         fname = self.lookup(name)
-        if not fname: raise IOError("Resource %r not found." % name)
+        if not fname:
+            raise IOError("Resource %r not found." % name)
         return self.opener(fname, mode=mode, *args, **kwargs)
 
 
