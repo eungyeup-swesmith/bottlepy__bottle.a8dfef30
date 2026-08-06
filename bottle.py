@@ -3005,7 +3005,7 @@ def _parse_http_header(h):
     :return: List of (value, params) tuples. The second element is a (possibly empty) dict.
     """
     values = []
-    if '"' not in h:  # INFO: Fast path without regexp (~2x faster)
+    if '"' not in h:
         for value in h.split(','):
             parts = value.split(';')
             values.append((parts[0].strip(), {}))
@@ -3015,7 +3015,7 @@ def _parse_http_header(h):
     else:
         lop, key, attrs = ',', None, {}
         for quoted, plain, tok in _hsplit(h):
-            value = plain.strip() if plain else quoted.replace('\\"', '"')
+            value = plain.strip() if plain else quoted
             if lop == ',':
                 attrs = {}
                 values.append((value, attrs))
