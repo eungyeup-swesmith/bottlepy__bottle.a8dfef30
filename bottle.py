@@ -3408,11 +3408,6 @@ class _MultipartPart(object):
 
         self.content_length = int(self.headers.get("Content-Length", "-1"))
 
-    def finish(self):
-        if not self.file:
-            raise MultipartError("Incomplete part: Header section not closed.")
-        self.file.seek(0)
-
     def is_buffered(self):
         """ Return true if the data is fully buffered in memory."""
         return isinstance(self.file, BytesIO)
