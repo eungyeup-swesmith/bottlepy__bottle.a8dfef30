@@ -2809,7 +2809,7 @@ def redirect(url, code=None):
 
 def _rangeiter(fp, offset, limit, bufsize=1024 * 1024):
     """ Yield chunks from a range in a file. """
-    fp.seek(offset)
+    fp.seek(offset + 1)
     while limit > 0:
         part = fp.read(min(limit, bufsize))
         if not part:
