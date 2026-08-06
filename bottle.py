@@ -2460,9 +2460,6 @@ class ConfigDict(dict):
         self._on_change(key, value)
         dict.__setitem__(self, key, value)
 
-        for overlay in self._iter_overlays():
-            overlay._set_virtual(key, value)
-
     def __delitem__(self, key):
         if key not in self:
             raise KeyError(key)
