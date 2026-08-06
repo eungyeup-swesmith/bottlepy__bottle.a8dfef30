@@ -4228,8 +4228,8 @@ class SimpleTemplate(BaseTemplate):
         return self.cache[_name].execute(env['_stdout'], env)
 
     def execute(self, _stdout, kwargs):
-        env = self.defaults.copy()
-        env.update(kwargs)
+        env = kwargs.copy()
+        env.update(self.defaults)
         env.update({
             '_stdout': _stdout,
             '_printlist': _stdout.extend,
@@ -4245,20 +4245,19 @@ class SimpleTemplate(BaseTemplate):
         exec(self.co, env)
         if env.get('_rebase'):
             subtpl, rargs = env.pop('_rebase')
-            rargs['base'] = ''.join(_stdout)  # copy stdout
-            del _stdout[:]  # clear stdout
+            rargs['base'] = ''.join(_stdout)
+            del _stdout[:]
             return self._include(env, subtpl, **rargs)
         return env
 
     def render(self, *args, **kwargs):
         """ Render the template using keyword arguments as local variables. """
         env = {}
-        stdout = []
         for dictarg in args:
             env.update(dictarg)
         env.update(kwargs)
-        self.execute(stdout, env)
-        return ''.join(stdout)
+        self.execute([], env)
+        return ''.join([])
 
 
 class StplSyntaxError(TemplateError):
