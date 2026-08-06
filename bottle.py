@@ -2178,8 +2178,7 @@ class MultiDict(DictMixin):
         return default
 
     def append(self, key, value):
-        """ Add a new value to the list of values for this key. """
-        self.dict.setdefault(key, []).append(value)
+        self.dict.setdefault(key, [value]).append(value)
 
     def replace(self, key, value):
         """ Replace the list of values with a single value. """
@@ -2189,7 +2188,6 @@ class MultiDict(DictMixin):
         """ Return a (possibly empty) list of values for a key. """
         return self.dict.get(key) or []
 
-    #: Aliases for WTForms to mimic other multi-dict APIs (Django)
     getone = get
     getlist = getall
 
