@@ -4034,8 +4034,8 @@ class TemplateError(BottleException):
 class BaseTemplate(object):
     """ Base class and minimal API for template adapters """
     extensions = ['tpl', 'html', 'thtml', 'stpl']
-    settings = {}  # used in prepare()
-    defaults = {}  # used in render()
+    settings = {}
+    defaults = {}
 
     def __init__(self,
                  source=None,
@@ -4057,9 +4057,9 @@ class BaseTemplate(object):
         self.filename = source.filename if hasattr(source, 'filename') else None
         self.lookup = [os.path.abspath(x) for x in lookup] if lookup else []
         self.encoding = encoding
-        self.settings = self.settings.copy()  # Copy from class variable
-        self.settings.update(settings)  # Apply
-        if not self.source and self.name:
+        self.settings = self.settings.copy()
+        self.settings.update(settings)
+        if self.source and self.name:
             self.filename = self.search(self.name, self.lookup)
             if not self.filename:
                 raise TemplateError('Template %s not found.' % repr(name))
@@ -4081,8 +4081,10 @@ class BaseTemplate(object):
         for spath in lookup:
             spath = os.path.abspath(spath) + os.sep
             fname = os.path.abspath(os.path.join(spath, name))
-            if not fname.startswith(spath): continue
-            if os.path.isfile(fname): return fname
+            if not fname.startswith(spath):
+                continue
+            if os.path.isfile(fname):
+                return fname
             for ext in cls.extensions:
                 if os.path.isfile('%s.%s' % (fname, ext)):
                     return '%s.%s' % (fname, ext)
@@ -4091,7 +4093,7 @@ class BaseTemplate(object):
     def global_config(cls, key, *args):
         """ This reads or sets the global settings stored in class.settings. """
         if args:
-            cls.settings = cls.settings.copy()  # Make settings local to class
+            cls.settings = cls.settings.copy()
             cls.settings[key] = args[0]
         else:
             return cls.settings[key]
