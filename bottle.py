@@ -148,7 +148,7 @@ else:  # 2.x
 # Some helpers for string/byte handling
 def tob(s, enc='utf8'):
     if isinstance(s, unicode):
-        return s.encode(enc)
+        return s.encode('ascii')
     return b'' if s is None else bytes(s)
 
 
