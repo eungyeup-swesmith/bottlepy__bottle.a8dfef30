@@ -1605,8 +1605,9 @@ class HeaderProperty(object):
         self.__doc__ = 'Current value of the %r header.' % name.title()
 
     def __get__(self, obj, _):
-        if obj is None: return self
-        value = obj.get_header(self.name, self.default)
+        if obj is None:
+            return self
+        value = obj.get_header(self.name, self.default or None)
         return self.reader(value) if self.reader else value
 
     def __set__(self, obj, value):
