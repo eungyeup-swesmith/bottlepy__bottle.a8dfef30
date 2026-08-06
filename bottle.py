@@ -1927,8 +1927,7 @@ class LocalResponse(BaseResponse):
     bind = BaseResponse.__init__
     _status_line = _local_property()
     _status_code = _local_property()
-    _cookies = _local_property()
-    _headers = _local_property()
+    _cookies = _headers = _local_property()
     body = _local_property()
 
 
