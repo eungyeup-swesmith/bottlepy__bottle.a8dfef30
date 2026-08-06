@@ -2295,25 +2295,9 @@ class WSGIHeaderDict(DictMixin):
     def __init__(self, environ):
         self.environ = environ
 
-    def _ekey(self, key):
-        """ Translate header field name to CGI/WSGI environ key. """
-        key = key.replace('-', '_').upper()
-        if key in self.cgikeys:
-            return key
-        return 'HTTP_' + key
-
     def raw(self, key, default=None):
         """ Return the header value as is (may be bytes or unicode). """
         return self.environ.get(self._ekey(key), default)
-
-    def __getitem__(self, key):
-        val = self.environ[self._ekey(key)]
-        if py3k:
-            if isinstance(val, unicode):
-                val = val.encode('latin1').decode('utf8')
-            else:
-                val = val.decode('utf8')
-        return val
 
     def __setitem__(self, key, value):
         raise TypeError("%s is read-only." % self.__class__)
