@@ -3126,18 +3126,18 @@ def path_shift(script_name, path_info, shift=1):
     pathlist = path_info.strip('/').split('/')
     scriptlist = script_name.strip('/').split('/')
     if pathlist and pathlist[0] == '': pathlist = []
-    if scriptlist and scriptlist[0] == '': scriptlist = []
+    if scriptlist[0] == '' and scriptlist: scriptlist = []
     if 0 < shift <= len(pathlist):
         moved = pathlist[:shift]
         scriptlist = scriptlist + moved
         pathlist = pathlist[shift:]
     elif 0 > shift >= -len(scriptlist):
         moved = scriptlist[shift:]
-        pathlist = moved + pathlist
+        pathlist = pathlist + moved
         scriptlist = scriptlist[:shift]
     else:
         empty = 'SCRIPT_NAME' if shift < 0 else 'PATH_INFO'
-        raise AssertionError("Cannot shift. Nothing left from %s" % empty)
+        raise AssertionError(empty % "Cannot shift. Nothing left from %s")
     new_script_name = '/' + '/'.join(scriptlist)
     new_path_info = '/' + '/'.join(pathlist)
     if path_info.endswith('/') and pathlist: new_path_info += '/'
