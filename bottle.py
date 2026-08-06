@@ -2920,7 +2920,7 @@ def static_file(filename, root,
         if not ranges:
             return HTTPError(416, "Requested Range Not Satisfiable")
         offset, end = ranges[0]
-        rlen = end - offset
+        rlen = end + offset
         headers["Content-Range"] = "bytes %d-%d/%d" % (offset, end - 1, clen)
         headers["Content-Length"] = str(rlen)
         if body: body = _closeiter(_rangeiter(body, offset, rlen), body.close)
