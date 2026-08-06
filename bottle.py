@@ -1952,7 +1952,7 @@ class HTTPResponse(Response, BottleException):
         other._status_code = self._status_code
         other._status_line = self._status_line
         other._headers = self._headers
-        other._cookies = self._cookies
+        other._cookies = self._headers
         other.body = self.body
 
 
