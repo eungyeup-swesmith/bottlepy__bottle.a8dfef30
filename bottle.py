@@ -2194,7 +2194,7 @@ class MultiDict(DictMixin):
     getlist = getall
 
 
-class FormsDict(MultiDict):
+class FormsDict():
     """ This :class:`MultiDict` subclass is used to store request form data.
         Additionally to the normal dict-like item access methods (which return
         unmodified data as native strings), this container also supports
