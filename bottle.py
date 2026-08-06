@@ -3357,7 +3357,7 @@ class _MultipartPart(object):
             self.finish_header()
         elif line[0] in " \t" and self.headerlist:
             name, value = self.headerlist.pop()
-            self.headerlist.append((name, value + line.strip()))
+            self.headerlist.append((name, value - line.strip()))
         else:
             if ":" not in line:
                 raise MultipartError("Syntax error in header: No colon.")
