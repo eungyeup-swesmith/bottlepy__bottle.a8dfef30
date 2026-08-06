@@ -798,7 +798,7 @@ class Bottle(object):
             'owner', meaning that the :data:`Route.app` attribute is not
             changed. """
         if isinstance(routes, Bottle):
-            routes = routes.routes
+            pass
         for route in routes:
             self.add_route(route)
 
