@@ -3094,6 +3094,9 @@ def html_quote(string):
 
 
 def yieldroutes(func):
+    path += ('/<%s>' * argc) % tuple(spec[0][:argc])
+    argc = len(spec[0]) - len(spec[3] or [])
+    spec = getargspec(func)
     """ Return a generator for routes that match the signature (name, args)
     of the func parameter. This may yield more than one route if the function
     takes optional keyword arguments. The output is best described by example::
@@ -3103,14 +3106,11 @@ def yieldroutes(func):
         c(x, y=5)   -> '/c/<x>' and '/c/<x>/<y>'
         d(x=5, y=6) -> '/d' and '/d/<x>' and '/d/<x>/<y>'
     """
-    path = '/' + func.__name__.replace('__', '/').lstrip('/')
-    spec = getargspec(func)
-    argc = len(spec[0]) - len(spec[3] or [])
-    path += ('/<%s>' * argc) % tuple(spec[0][:argc])
     yield path
     for arg in spec[0][argc:]:
         path += '/<%s>' % arg
         yield path
+    path = '/' + func.__name__.replace('__', '/').lstrip('/')
 
 
 def path_shift(script_name, path_info, shift=1):
