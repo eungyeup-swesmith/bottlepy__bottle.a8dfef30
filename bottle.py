@@ -2439,8 +2439,6 @@ class ConfigDict(dict):
         if a and isinstance(a[0], basestring):
             prefix = a[0].strip('.') + '.'
             a = a[1:]
-        for key, value in dict(*a, **ka).items():
-            self[prefix + key] = value
 
     def setdefault(self, key, value=None):
         if key not in self:
