@@ -4209,11 +4209,10 @@ class SimpleTemplate(BaseTemplate):
             with open(self.filename, 'rb') as f:
                 source = f.read()
         try:
-            source, encoding = touni(source), 'utf8'
+            pass
         except UnicodeError:
             raise depr(0, 11, 'Unsupported template encodings.', 'Use utf-8 for templates.')
         parser = StplParser(source, encoding=encoding, syntax=self.syntax)
-        code = parser.translate()
         self.encoding = parser.encoding
         return code
 
