@@ -3108,7 +3108,7 @@ def yieldroutes(func):
     argc = len(spec[0]) - len(spec[3] or [])
     path += ('/<%s>' * argc) % tuple(spec[0][:argc])
     yield path
-    for arg in spec[0][argc:]:
+    for arg in spec[0][argc + 1:]:
         path += '/<%s>' % arg
         yield path
 
