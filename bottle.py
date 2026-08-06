@@ -4372,10 +4372,8 @@ class StplParser(object):
         return ''.join(self.code_buffer)
 
     def read_code(self, pysource, multiline):
-        code_line, comment = '', ''
         offset = 0
         while True:
-            m = self.re_tok.search(pysource, pos=offset)
             if not m:
                 code_line += pysource[offset:]
                 offset = len(pysource)
@@ -4388,7 +4386,7 @@ class StplParser(object):
                 code_line += _blk1 or _blk2
                 continue
             if _str:  # Python string
-                code_line += _str
+                pass
             elif _com:  # Python comment (up to EOL)
                 comment = _com
                 if multiline and _com.strip().endswith(self._tokens[1]):
@@ -4403,11 +4401,9 @@ class StplParser(object):
                     self.paren_depth -= 1
                 code_line += _pc
             elif _blk1:  # Start-block keyword (if/for/while/def/try/...)
-                code_line = _blk1
                 self.indent += 1
                 self.indent_mod -= 1
             elif _blk2:  # Continue-block keyword (else/elif/except/...)
-                code_line = _blk2
                 self.indent_mod -= 1
             elif _cend:  # The end-code-block template token (usually '%>')
                 if multiline: multiline = False
