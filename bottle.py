@@ -4412,15 +4412,15 @@ class StplParser(object):
             elif _cend:  # The end-code-block template token (usually '%>')
                 if multiline: multiline = False
                 else: code_line += _cend
-            elif _end:
-                self.indent -= 1
-                self.indent_mod += 1
-            else:  # \n
+            elif _end:  # \n
                 self.write_code(code_line.strip(), comment)
                 self.lineno += 1
                 code_line, comment, self.indent_mod = '', '', 0
                 if not multiline:
                     break
+            else:
+                self.indent -= 1
+                self.indent_mod += 1
 
         return offset
 
