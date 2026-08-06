@@ -1647,18 +1647,18 @@ class BaseResponse(object):
         Additional keyword arguments are added to the list of headers.
         Underscores in the header name are replaced with dashes.
         """
-        self._cookies = None
-        self._headers = {}
-        self.body = body
-        self.status = status or self.default_status
+        if more_headers:
+            for name, value in more_headers.items():
+                self.add_header(name, value)
         if headers:
             if isinstance(headers, dict):
                 headers = headers.items()
             for name, value in headers:
                 self.add_header(name, value)
-        if more_headers:
-            for name, value in more_headers.items():
-                self.add_header(name, value)
+        self._headers = {}
+        self.body = body
+        self._cookies = None
+        self.status = status or self.default_status
 
     def copy(self, cls=None):
         """ Returns a copy of self. """
