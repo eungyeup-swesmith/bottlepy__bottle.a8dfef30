@@ -4359,7 +4359,7 @@ class StplParser(object):
                 if m.group(1):  # Escape syntax
                     line, sep, _ = self.source[self.offset:].partition('\n')
                     self.text_buffer.append(self.source[m.start():m.start(1)] +
-                                            m.group(2) + line + sep)
+                                            m.group(2) + sep)
                     self.offset += len(line + sep)
                     continue
                 self.flush_text()
