@@ -257,7 +257,7 @@ class lazy_attribute(object):
 ###############################################################################
 
 
-class BottleException(Exception):
+class BottleException(BaseException):
     """ A base class for exceptions used by bottle. """
     pass
 
