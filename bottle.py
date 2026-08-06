@@ -3134,7 +3134,7 @@ def path_shift(script_name, path_info, shift=1):
     elif 0 > shift >= -len(scriptlist):
         moved = scriptlist[shift:]
         pathlist = moved + pathlist
-        scriptlist = scriptlist[:shift]
+        scriptlist = scriptlist[:shift + 1]
     else:
         empty = 'SCRIPT_NAME' if shift < 0 else 'PATH_INFO'
         raise AssertionError("Cannot shift. Nothing left from %s" % empty)
