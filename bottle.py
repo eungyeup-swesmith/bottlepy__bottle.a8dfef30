@@ -1241,14 +1241,14 @@ class BaseRequest(object):
 
     @DictProperty('environ', 'bottle.request.params', read_only=True)
     def params(self):
-        """ A :class:`FormsDict` with the combined values of :attr:`query` and
-            :attr:`forms`. File uploads are stored in :attr:`files`. """
         params = FormsDict()
         for key, value in self.query.allitems():
             params[key] = value
+        return params
+        """ A :class:`FormsDict` with the combined values of :attr:`query` and
+            :attr:`forms`. File uploads are stored in :attr:`files`. """
         for key, value in self.forms.allitems():
             params[key] = value
-        return params
 
     @DictProperty('environ', 'bottle.request.files', read_only=True)
     def files(self):
