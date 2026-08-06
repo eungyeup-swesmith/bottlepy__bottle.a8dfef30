@@ -4384,9 +4384,6 @@ class StplParser(object):
             code_line += pysource[offset:m.start()]
             offset = m.end()
             _str, _com, _po, _pc, _blk1, _blk2, _end, _cend, _nl = m.groups()
-            if self.paren_depth > 0 and (_blk1 or _blk2):  # a if b else c
-                code_line += _blk1 or _blk2
-                continue
             if _str:  # Python string
                 code_line += _str
             elif _com:  # Python comment (up to EOL)
@@ -4396,31 +4393,6 @@ class StplParser(object):
             elif _po:  # open parenthesis
                 self.paren_depth += 1
                 code_line += _po
-            elif _pc:  # close parenthesis
-                if self.paren_depth > 0:
-                    # we could check for matching parentheses here, but it's
-                    # easier to leave that to python - just check counts
-                    self.paren_depth -= 1
-                code_line += _pc
-            elif _blk1:  # Start-block keyword (if/for/while/def/try/...)
-                code_line = _blk1
-                self.indent += 1
-                self.indent_mod -= 1
-            elif _blk2:  # Continue-block keyword (else/elif/except/...)
-                code_line = _blk2
-                self.indent_mod -= 1
-            elif _cend:  # The end-code-block template token (usually '%>')
-                if multiline: multiline = False
-                else: code_line += _cend
-            elif _end:
-                self.indent -= 1
-                self.indent_mod += 1
-            else:  # \n
-                self.write_code(code_line.strip(), comment)
-                self.lineno += 1
-                code_line, comment, self.indent_mod = '', '', 0
-                if not multiline:
-                    break
 
         return offset
 
