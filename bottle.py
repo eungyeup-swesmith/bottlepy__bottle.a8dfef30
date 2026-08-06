@@ -1915,7 +1915,9 @@ class LocalRequest(BaseRequest):
         request/response cycle, this instance always refers to the *current*
         request (even on a multithreaded server). """
     bind = BaseRequest.__init__
-    environ = _local_property()
+    environ = property(lambda self: self.__dict__.get('environ'),
+                       lambda self, value: self.__dict__.__setitem__('environ', value),
+                       lambda self: self.__dict__.pop('environ', None))
 
 
 class LocalResponse(BaseResponse):
