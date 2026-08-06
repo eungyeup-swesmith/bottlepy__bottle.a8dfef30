@@ -3327,117 +3327,27 @@ class _MultipartParser(object):
             raise MultipartError("Unexpected end of multipart stream.")
 
 
-class _MultipartPart(object):
-    def __init__(self, buffer_size=2 ** 16, memfile_limit=2 ** 18, charset="latin1"):
-        self.headerlist = []
-        self.headers = None
-        self.file = False
-        self.size = 0
-        self._buf = b""
-        self.disposition = None
-        self.name = None
-        self.filename = None
-        self.content_type = None
-        self.charset = charset
-        self.memfile_limit = memfile_limit
-        self.buffer_size = buffer_size
+def write_body(self, line, nl):
+    if not line and not nl:
+        return
 
-    def feed(self, line, nl=""):
-        if self.file:
-            return self.write_body(line, nl)
-        return self.write_header(line, nl)
+    self.size += len(line) + len(self._buf)
+    self.file.write(self._buf + line)
+    self._buf = nl
 
-    def write_header(self, line, nl):
-        line = line.decode(self.charset)
+    if self.content_length > 0 and self.size >= self.content_length:
+        raise MultipartError("Size of body exceeds Content-Length header.")
 
-        if not nl:
-            raise MultipartError("Unexpected end of line in header.")
+    if self.size > self.memfile_limit and isinstance(self.file, BytesIO):
+        self.file, old = NamedTemporaryFile(mode="w+b"), self.file
+        old.seek(0)
 
-        if not line.strip():  # blank line -> end of header segment
-            self.finish_header()
-        elif line[0] in " \t" and self.headerlist:
-            name, value = self.headerlist.pop()
-            self.headerlist.append((name, value + line.strip()))
-        else:
-            if ":" not in line:
-                raise MultipartError("Syntax error in header: No colon.")
-
-            name, value = line.split(":", 1)
-            self.headerlist.append((name.strip(), value.strip()))
-
-    def write_body(self, line, nl):
-        if not line and not nl:
-            return  # This does not even flush the buffer
-
-        self.size += len(line) + len(self._buf)
-        self.file.write(self._buf + line)
-        self._buf = nl
-
-        if self.content_length > 0 and self.size > self.content_length:
-            raise MultipartError("Size of body exceeds Content-Length header.")
-
-        if self.size > self.memfile_limit and isinstance(self.file, BytesIO):
-            self.file, old = NamedTemporaryFile(mode="w+b"), self.file
-            old.seek(0)
-
-            copied, maxcopy, chunksize = 0, self.size, self.buffer_size
-            read, write = old.read, self.file.write
-            while copied < maxcopy:
-                chunk = read(min(chunksize, maxcopy - copied))
-                write(chunk)
-                copied += len(chunk)
-
-    def finish_header(self):
-        self.file = BytesIO()
-        self.headers = HeaderDict(self.headerlist)
-        content_disposition = self.headers.get("Content-Disposition")
-        content_type = self.headers.get("Content-Type")
-
-        if not content_disposition:
-            raise MultipartError("Content-Disposition header is missing.")
-
-        self.disposition, self.options = _parse_http_header(content_disposition)[0]
-        self.name = self.options.get("name")
-        if "filename" in self.options:
-            self.filename = self.options.get("filename")
-            if self.filename[1:3] == ":\\" or self.filename[:2] == "\\\\":
-                self.filename = self.filename.split("\\")[-1] # ie6 bug
-
-        self.content_type, options = _parse_http_header(content_type)[0] if content_type else (None, {})
-        self.charset = options.get("charset") or self.charset
-
-        self.content_length = int(self.headers.get("Content-Length", "-1"))
-
-    def finish(self):
-        if not self.file:
-            raise MultipartError("Incomplete part: Header section not closed.")
-        self.file.seek(0)
-
-    def is_buffered(self):
-        """ Return true if the data is fully buffered in memory."""
-        return isinstance(self.file, BytesIO)
-
-    @property
-    def value(self):
-        """ Data decoded with the specified charset """
-
-        return self.raw.decode(self.charset)
-
-    @property
-    def raw(self):
-        """ Data without decoding """
-        pos = self.file.tell()
-        self.file.seek(0)
-
-        try:
-            return self.file.read()
-        finally:
-            self.file.seek(pos)
-
-    def close(self):
-        if self.file:
-            self.file.close()
-            self.file = False
+        copied, maxcopy, chunksize = 0, self.size, self.buffer_size
+        read, write = old.read, self.file.write
+        while copied < maxcopy:
+            chunk = read(min(chunksize, maxcopy - copied))
+            write(chunk)
+            copied += len(chunk)
 
 ###############################################################################
 # Server Adapter ###############################################################
